@@ -622,6 +622,104 @@ class AmizoneTelegramAssistant:
         }
         self.send_message("\n".join(lines), reply_to_message_id=msg_id, reply_markup=buttons)
 
+    @staticmethod
+    def _to_12h_parts(hhmm: str) -> Optional[Tuple[int, int, str]]:
+        """Parse 'HH:MM' into (hour_12, minute, 'AM'|'PM')."""
+        m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*$", str(hhmm or ""))
+        if not m:
+            return None
+        h, minute = int(m.group(1)), int(m.group(2))
+        if not (0 <= h <= 23 and 0 <= minute <= 59):
+            return None
+        ampm = "AM" if h < 12 else "PM"
+        h12 = h % 12 or 12
+        return h12, minute, ampm
+
+    @classmethod
+    def _format_time_range_12h(cls, start: str, end: str) -> str:
+        """Format 24h start/end into crisp 12h range like '9:15 – 11:10 AM'."""
+        s = cls._to_12h_parts(start)
+        e = cls._to_12h_parts(end)
+        if s and e:
+            sh, sm, sa = s
+            eh, em, ea = e
+            if sa == ea:
+                return f"{sh}:{sm:02d} – {eh}:{em:02d} {ea}"
+            return f"{sh}:{sm:02d} {sa} – {eh}:{em:02d} {ea}"
+        if s:
+            return f"{s[0]}:{s[1]:02d} {s[2]}"
+        return f"{start}–{end}".strip("–")
+
+    @staticmethod
+    def _minutes_between(end_hhmm: str, next_start_hhmm: str) -> Optional[int]:
+        """Return gap in minutes between end of one class and start of the next."""
+        m1 = re.match(r"^\s*(\d{1,2}):(\d{2})\s*$", str(end_hhmm or ""))
+        m2 = re.match(r"^\s*(\d{1,2}):(\d{2})\s*$", str(next_start_hhmm or ""))
+        if not (m1 and m2):
+            return None
+        t1 = int(m1.group(1)) * 60 + int(m1.group(2))
+        t2 = int(m2.group(1)) * 60 + int(m2.group(2))
+        return t2 - t1
+
+    @classmethod
+    def _merge_consecutive_classes(cls, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Merge back-to-back sessions of the same course & room into a single card."""
+        merged: List[Dict[str, Any]] = []
+        for raw in items:
+            item = dict(raw)
+            item["_count"] = 1
+            if merged:
+                prev = merged[-1]
+                same_course = (
+                    (prev.get("course_code") or prev.get("title") or "").strip().upper()
+                    == (item.get("course_code") or item.get("title") or "").strip().upper()
+                )
+                same_room = (prev.get("room") or "").strip().upper() == (item.get("room") or "").strip().upper()
+                gap = cls._minutes_between(prev.get("end", ""), item.get("start", ""))
+                if same_course and same_room and gap is not None and 0 <= gap <= 15:
+                    prev["end"] = item.get("end") or prev.get("end")
+                    prev["_count"] = prev.get("_count", 1) + 1
+                    continue
+            merged.append(item)
+        return merged
+
+    def _format_schedule_card(self, gc: Dict[str, Any]) -> str:
+        """Render a single class as a clean, scannable mobile Telegram card."""
+        time_range = self._format_time_range_12h(gc.get("start", ""), gc.get("end", ""))
+        count = gc.get("_count", 1)
+        count_badge = f"  <code>{count}×</code>" if count > 1 else ""
+
+        code = (gc.get("course_code") or "").strip()
+        alias = (gc.get("alias") or self.course_aliases.get(code, "")).strip()
+        title = (gc.get("title") or "").strip()
+        if code and title.upper().startswith(code.upper()):
+            title = re.sub(rf"^{re.escape(code)}\s*[-–—:]\s*", "", title, flags=re.IGNORECASE).strip()
+
+        display_name = alias or title or code or "Class"
+        # Trim overly long titles gracefully for phone screens
+        if not alias and len(display_name) > 38:
+            display_name = display_name[:35].rstrip() + "…"
+
+        title_line = f"<b>{html.escape(display_name)}</b>"
+        if code and code.upper() != display_name.upper():
+            title_line += f"  <code>{html.escape(code)}</code>"
+
+        meta_parts = []
+        room = (gc.get("room") or "").strip()
+        faculty = (gc.get("faculty_name") or "").strip()
+        if room:
+            meta_parts.append(f"📍 {html.escape(room)}")
+        if faculty:
+            meta_parts.append(html.escape(faculty))
+
+        card_lines = [
+            f"🕒 <b>{html.escape(time_range)}</b>{count_badge}",
+            f"┃ {title_line}",
+        ]
+        if meta_parts:
+            card_lines.append(f"┃ <i>{' · '.join(meta_parts)}</i>")
+        return "\n".join(card_lines)
+
     def handle_schedule(self, msg_id: int) -> None:
         """Handle /schedule, /timetable, /today, and /tomorrow commands (Exam-aware)."""
         raw_sched = self.db.get_state("latest_schedule") if self.db else None
@@ -640,7 +738,7 @@ class AmizoneTelegramAssistant:
         if not exam_tab:
             exam_tab = self.db.get_tab("Examination") if self.db else None
         clean_exam_text = exam_tab.get("clean_text", "") if exam_tab else ""
-        from analyzer import ContentAnalyzer, format_grouped_class_line, group_schedule_items
+        from analyzer import ContentAnalyzer, group_schedule_items
         exams = ContentAnalyzer.parse_exam_schedule(clean_exam_text) if clean_exam_text else []
 
         today_exams = [e for e in exams if e.date == today_date_str or e.days_until == 0]
@@ -648,52 +746,66 @@ class AmizoneTelegramAssistant:
 
         today_day = schedule_data.get("today", {})
         tomorrow_day = schedule_data.get("tomorrow", {})
-        today_classes = group_schedule_items(today_day.get("grouped_classes") or today_day.get("classes", []), self.course_aliases)
-        tomorrow_classes = group_schedule_items(tomorrow_day.get("grouped_classes") or tomorrow_day.get("classes", []), self.course_aliases)
+        today_classes = self._merge_consecutive_classes(
+            group_schedule_items(today_day.get("grouped_classes") or today_day.get("classes", []), self.course_aliases)
+        )
+        tomorrow_classes = self._merge_consecutive_classes(
+            group_schedule_items(tomorrow_day.get("grouped_classes") or tomorrow_day.get("classes", []), self.course_aliases)
+        )
 
-        lines = ["📅 <b>AMIZONE SCHEDULE</b>\n"]
+        lines = [
+            "📅 <b>AMIZONE SCHEDULE</b>",
+            "━━━━━━━━━━━━━━━━",
+            "",
+        ]
 
         # Today section
-        lines.append(f"<b>TODAY — {now.strftime('%a, %d %b')}</b>")
+        today_total = sum(gc.get("_count", 1) for gc in today_classes)
+        today_badge = f" · {today_total} {'class' if today_total == 1 else 'classes'}" if (today_classes and not today_exams) else ""
+        lines.append(f"<b>TODAY · {now.strftime('%a, %d %b')}</b><i>{today_badge}</i>")
         if today_exams:
             for e in today_exams:
                 alias = self.course_aliases.get(e.code, e.code)
                 loc, gate = self.format_clean_venue(e.seating)
                 time_12h = self.format_time_12h(e.time)
                 short_loc = f"{loc} ({gate})" if gate else loc
-                lines.append(f"• 📝 <b>EXAM: {alias} ({e.code})</b>\n  ⏰ {time_12h} • {short_loc}")
+                lines.append(f"\n📝 <b>EXAM: {html.escape(alias)}</b>  <code>{html.escape(e.code)}</code>\n┃ ⏰ {html.escape(time_12h)}\n┃ 📍 <i>{html.escape(short_loc)}</i>")
         elif today_classes:
-            lines.append("<blockquote expandable>")
             for gc in today_classes:
-                lines.append(f"• <code>{html.escape(format_grouped_class_line(gc))}</code>")
-            lines.append("</blockquote>")
+                lines.append("")
+                lines.append(self._format_schedule_card(gc))
         else:
-            lines.append("• <i>No classes or exams today</i>")
+            lines.append("<i>✨ No classes or exams today</i>")
 
-        lines.append("")
+        lines.append("\n━━━━━━━━━━━━━━━━\n")
 
         # Tomorrow section
         tomorrow_dt = now + timedelta(days=1)
-        lines.append(f"<b>TOMORROW — {tomorrow_dt.strftime('%a, %d %b')}</b>")
+        tmrw_total = sum(gc.get("_count", 1) for gc in tomorrow_classes)
+        tmrw_badge = f" · {tmrw_total} {'class' if tmrw_total == 1 else 'classes'}" if (tomorrow_classes and not tomorrow_exams) else ""
+        lines.append(f"<b>TOMORROW · {tomorrow_dt.strftime('%a, %d %b')}</b><i>{tmrw_badge}</i>")
         if tomorrow_exams:
             for e in tomorrow_exams:
                 alias = self.course_aliases.get(e.code, e.code)
                 loc, gate = self.format_clean_venue(e.seating)
                 time_12h = self.format_time_12h(e.time)
                 short_loc = f"{loc} ({gate})" if gate else loc
-                lines.append(f"• 📝 <b>EXAM: {alias} ({e.code})</b>\n  ⏰ {time_12h} • {short_loc}")
+                lines.append(f"\n📝 <b>EXAM: {html.escape(alias)}</b>  <code>{html.escape(e.code)}</code>\n┃ ⏰ {html.escape(time_12h)}\n┃ 📍 <i>{html.escape(short_loc)}</i>")
         elif tomorrow_classes:
-            lines.append("<blockquote expandable>")
             for gc in tomorrow_classes:
-                lines.append(f"• <code>{html.escape(format_grouped_class_line(gc))}</code>")
-            lines.append("</blockquote>")
+                lines.append("")
+                lines.append(self._format_schedule_card(gc))
         else:
-            lines.append("• <i>No classes or exams tomorrow</i>")
+            lines.append("<i>✨ No classes or exams tomorrow</i>")
 
         lines.append(f"\n<i>Synced {self.get_cache_freshness()}</i>")
         buttons = {
             "inline_keyboard": [
-                [{"text": "📝 All Exams", "callback_data": "cmd_exam"}, {"text": "🔄 Sync Memory", "callback_data": "cmd_sync"}]
+                [
+                    {"text": "📊 Status", "callback_data": "cmd_status"},
+                    {"text": "📝 Exams", "callback_data": "cmd_exam"},
+                    {"text": "🔄 Sync", "callback_data": "cmd_sync"},
+                ]
             ]
         }
         self.send_message("\n".join(lines), reply_to_message_id=msg_id, reply_markup=buttons)
