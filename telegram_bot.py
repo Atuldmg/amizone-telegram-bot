@@ -993,7 +993,7 @@ class AmizoneTelegramAssistant:
                     [python_bin, str(main_py), "--home-only"],
                     capture_output=True,
                     text=True,
-                    timeout=60,
+                    timeout=120,
                     cwd=str(PROJECT_DIR),
                 )
                 elapsed = time.time() - t0
@@ -1015,9 +1015,15 @@ class AmizoneTelegramAssistant:
                         self.edit_message(init_msg_id, msg_text)
                     else:
                         self.send_message(msg_text, reply_to_message_id=msg_id)
+            except subprocess.TimeoutExpired:
+                msg_text = "⏳ Quick scan timed out (120s). Amizone may be slow right now — please try again shortly."
+                if init_msg_id:
+                    self.edit_message(init_msg_id, msg_text)
+                else:
+                    self.send_message(msg_text, reply_to_message_id=msg_id)
             except Exception as e:
                 if init_msg_id:
-                    self.edit_message(init_msg_id, f"❌ Failed to run quick scan: {e}")
+                    self.edit_message(init_msg_id, f"❌ Failed to run quick scan: {html.escape(str(e))}")
 
         import threading
         threading.Thread(target=_do_quick, daemon=True).start()
@@ -1025,7 +1031,7 @@ class AmizoneTelegramAssistant:
     def handle_now(self, msg_id: int) -> None:
         """Handle /now and /sync command (edit-in-place background audit)."""
         t0 = time.time()
-        self.send_message("⏳ Starting live Amizone audit in background... (~15s)", reply_to_message_id=msg_id)
+        self.send_message("⏳ Starting live Amizone audit in background... (usually 30–120s)", reply_to_message_id=msg_id)
         init_msg_id = self.last_sent_message_id
 
         def _do_audit():
@@ -1037,7 +1043,7 @@ class AmizoneTelegramAssistant:
                     [python_bin, str(main_py)],
                     capture_output=True,
                     text=True,
-                    timeout=90,
+                    timeout=240,
                     cwd=str(PROJECT_DIR),
                 )
                 elapsed = time.time() - t0
@@ -1047,7 +1053,7 @@ class AmizoneTelegramAssistant:
                     ]
                 }
                 if res.returncode == 0:
-                    msg_text = f"✅ Sync complete in {elapsed:.1f}s • 0 changes (Dashboard updated)"
+                    msg_text = f"✅ Sync complete in {elapsed:.1f}s (Dashboard updated)"
                     if init_msg_id:
                         self.edit_message(init_msg_id, msg_text, reply_markup=buttons)
                     else:
@@ -1059,11 +1065,17 @@ class AmizoneTelegramAssistant:
                         self.edit_message(init_msg_id, msg_text)
                     else:
                         self.send_message(msg_text, reply_to_message_id=msg_id)
+            except subprocess.TimeoutExpired:
+                msg_text = "⏳ Audit timed out after 4 minutes. Amizone may be slow or down — try /quick for a fast Home check."
+                if init_msg_id:
+                    self.edit_message(init_msg_id, msg_text)
+                else:
+                    self.send_message(msg_text, reply_to_message_id=msg_id)
             except Exception as e:
                 if init_msg_id:
-                    self.edit_message(init_msg_id, f"❌ Failed to run audit: {e}")
+                    self.edit_message(init_msg_id, f"❌ Failed to run audit: {html.escape(str(e))}")
                 else:
-                    self.send_message(f"❌ Failed to run audit: {e}", reply_to_message_id=msg_id)
+                    self.send_message(f"❌ Failed to run audit: {html.escape(str(e))}", reply_to_message_id=msg_id)
 
         worker = threading.Thread(target=_do_audit, daemon=True)
         worker.start()
