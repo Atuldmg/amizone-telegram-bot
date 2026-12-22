@@ -683,41 +683,37 @@ class AmizoneTelegramAssistant:
             merged.append(item)
         return merged
 
-    def _format_schedule_card(self, gc: Dict[str, Any]) -> str:
-        """Render a single class as a clean, scannable mobile Telegram card."""
+    def _format_schedule_card(self, gc: Dict[str, Any], index: int = 1) -> str:
+        """Render a single class as a clean, detailed Telegram card."""
         time_range = self._format_time_range_12h(gc.get("start", ""), gc.get("end", ""))
         count = gc.get("_count", 1)
-        count_badge = f"  <code>{count}×</code>" if count > 1 else ""
+        count_badge = f"  <code>{count} classes</code>" if count > 1 else ""
 
         code = (gc.get("course_code") or "").strip()
-        alias = (gc.get("alias") or self.course_aliases.get(code, "")).strip()
         title = (gc.get("title") or "").strip()
         if code and title.upper().startswith(code.upper()):
             title = re.sub(rf"^{re.escape(code)}\s*[-–—:]\s*", "", title, flags=re.IGNORECASE).strip()
 
-        display_name = alias or title or code or "Class"
-        # Trim overly long titles gracefully for phone screens
-        if not alias and len(display_name) > 38:
-            display_name = display_name[:35].rstrip() + "…"
-
-        title_line = f"<b>{html.escape(display_name)}</b>"
-        if code and code.upper() != display_name.upper():
-            title_line += f"  <code>{html.escape(code)}</code>"
-
-        meta_parts = []
+        full_subject = title or self.course_aliases.get(code, "") or code or "Class"
         room = (gc.get("room") or "").strip()
         faculty = (gc.get("faculty_name") or "").strip()
-        if room:
-            meta_parts.append(f"📍 {html.escape(room)}")
-        if faculty:
-            meta_parts.append(html.escape(faculty))
+        group = (gc.get("group") or "").strip()
+
+        keycaps = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+        badge = keycaps[index - 1] if 1 <= index <= len(keycaps) else f"#{index}"
 
         card_lines = [
-            f"🕒 <b>{html.escape(time_range)}</b>{count_badge}",
-            f"┃ {title_line}",
+            f"{badge}  <b>{html.escape(time_range)}</b>{count_badge}",
+            f"┃ 📚 <b>{html.escape(full_subject)}</b>",
         ]
-        if meta_parts:
-            card_lines.append(f"┃ <i>{' · '.join(meta_parts)}</i>")
+        if code:
+            card_lines.append(f"┃ 🏷️ <b>Code:</b> <code>{html.escape(code)}</code>")
+        if room:
+            card_lines.append(f"┃ 🏫 <b>Room:</b> <code>{html.escape(room)}</code>")
+        if faculty:
+            card_lines.append(f"┃ 👨‍🏫 <b>Faculty:</b> {html.escape(faculty)}")
+        if group:
+            card_lines.append(f"┃ 👥 <b>Section:</b> {html.escape(group)}")
         return "\n".join(card_lines)
 
     def handle_schedule(self, msg_id: int) -> None:
@@ -771,9 +767,9 @@ class AmizoneTelegramAssistant:
                 short_loc = f"{loc} ({gate})" if gate else loc
                 lines.append(f"\n📝 <b>EXAM: {html.escape(alias)}</b>  <code>{html.escape(e.code)}</code>\n┃ ⏰ {html.escape(time_12h)}\n┃ 📍 <i>{html.escape(short_loc)}</i>")
         elif today_classes:
-            for gc in today_classes:
+            for idx, gc in enumerate(today_classes, start=1):
                 lines.append("")
-                lines.append(self._format_schedule_card(gc))
+                lines.append(self._format_schedule_card(gc, index=idx))
         else:
             lines.append("<i>✨ No classes or exams today</i>")
 
@@ -792,9 +788,9 @@ class AmizoneTelegramAssistant:
                 short_loc = f"{loc} ({gate})" if gate else loc
                 lines.append(f"\n📝 <b>EXAM: {html.escape(alias)}</b>  <code>{html.escape(e.code)}</code>\n┃ ⏰ {html.escape(time_12h)}\n┃ 📍 <i>{html.escape(short_loc)}</i>")
         elif tomorrow_classes:
-            for gc in tomorrow_classes:
+            for idx, gc in enumerate(tomorrow_classes, start=1):
                 lines.append("")
-                lines.append(self._format_schedule_card(gc))
+                lines.append(self._format_schedule_card(gc, index=idx))
         else:
             lines.append("<i>✨ No classes or exams tomorrow</i>")
 
