@@ -382,8 +382,8 @@ def _run_audit_internal(
     course_aliases = config.get("course_aliases", {})
     edit_in_place = config.get("notifications", {}).get("edit_in_place_dashboard", True)
     cloud_sync_cfg = config.get("cloud_sync", {})
-    cloud_url = cloud_sync_cfg.get("url") if cloud_sync_cfg.get("enabled", False) else None
-    cloud_secret = cloud_sync_cfg.get("secret")
+    cloud_url = os.environ.get("CLOUD_SYNC_URL") or (cloud_sync_cfg.get("url") if cloud_sync_cfg.get("enabled", False) else None)
+    cloud_secret = os.environ.get("CLOUD_SYNC_SECRET") or cloud_sync_cfg.get("secret")
 
     notifier = Notifier(
         notes_folder=folder,

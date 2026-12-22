@@ -55,6 +55,8 @@ jobs:
           AMIZONE_PASSWORD: ${{ secrets.AMIZONE_PASSWORD }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUD_SYNC_URL: ${{ secrets.CLOUD_SYNC_URL }}
+          CLOUD_SYNC_SECRET: ${{ secrets.CLOUD_SYNC_SECRET }}
           PYTHONUNBUFFERED: "1"
         run: |
           ARGS="--no-notes --config config.example.yaml"
