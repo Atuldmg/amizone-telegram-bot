@@ -1,0 +1,421 @@
+/* AmizoneAuditor Complete Technical Manual — Print Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@page {
+  size: A4;
+  margin: 13mm 11mm 13mm 11mm;
+  @top-left {
+    content: "AmizoneAuditor Technical Manual";
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    font-weight: 500;
+  }
+  @top-right {
+    content: "v3.7 Study Cockpit, Calendar, Alerts & Bot Architecture";
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    font-weight: 500;
+  }
+  @bottom-right {
+    content: "Page " counter(page);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    font-weight: 600;
+  }
+  @bottom-left {
+    content: "Confidential • Internal Engineering Reference";
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7pt;
+    color: #94a3b8;
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: normal; }
+  @top-right { content: normal; }
+  @bottom-left { content: normal; }
+  @bottom-right { content: normal; }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.4;
+  color: #1e293b;
+  background: #ffffff;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+
+/* Major Section Page Breaks */
+.chapter-start {
+  page-break-before: always;
+  break-before: page;
+}
+
+.avoid-break {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #0f172a;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 16pt;
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 3px;
+  color: #0f172a;
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+
+h2 {
+  font-size: 11.5pt;
+  color: #1e3a8a;
+  border-left: 3px solid #3b82f6;
+  padding-left: 7px;
+  margin-top: 1.1em;
+  margin-bottom: 0.35em;
+}
+
+h3 {
+  font-size: 9.5pt;
+  color: #334155;
+  margin-top: 0.8em;
+  margin-bottom: 0.25em;
+}
+
+h4 {
+  font-size: 8.5pt;
+  color: #475569;
+  font-weight: 600;
+  margin-top: 0.5em;
+  margin-bottom: 0.2em;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+  text-align: left;
+}
+
+ul, ol {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+  padding-left: 1.2em;
+}
+
+li {
+  margin-bottom: 0.15em;
+}
+
+/* Code and Monospace */
+code, pre, kbd {
+  font-family: 'Fira Code', Menlo, Monaco, Consolas, monospace;
+}
+
+code {
+  font-size: 7.5pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 3.5px;
+  border-radius: 3px;
+  border: 1px solid #e2e8f0;
+}
+
+pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 7pt;
+  line-height: 1.32;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  border: 1px solid #1e293b;
+  margin: 0.4em 0;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+}
+
+/* Tables — Allow multi-page flow while keeping rows intact */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6em 0;
+  font-size: 7.5pt;
+  page-break-inside: auto;
+  break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.32;
+}
+
+th {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 600;
+  border-bottom: 2px solid #94a3b8;
+  font-size: 7.5pt;
+}
+
+tr:nth-child(even) td {
+  background: #fbfcfe;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 3px solid #3b82f6;
+  background: #f0fdf4;
+  padding: 6px 10px;
+  border-radius: 0 4px 4px 0;
+  margin: 0.5em 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  font-size: 8pt;
+  line-height: 1.35;
+}
+
+.callout-info {
+  border-left-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.callout-warning {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.callout-danger {
+  border-left-color: #ef4444;
+  background: #fef2f2;
+}
+
+.callout-success {
+  border-left-color: #10b981;
+  background: #ecfdf5;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 8pt;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 6.5pt;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+.badge-slate { background: #f1f5f9; color: #334155; }
+
+/* Cover Page — Exactly fits 1 A4 page with 0 bleed or spill */
+.cover-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 265mm;
+  max-height: 271mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30mm 18mm 18mm 18mm;
+  background: linear-gradient(135deg, #090d16 0%, #0f172a 60%, #1e293b 100%);
+  color: #ffffff;
+  page-break-after: always;
+  break-after: page;
+}
+
+.cover-header {
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 12px;
+}
+
+.cover-badge {
+  display: inline-block;
+  background: #1e3a8a;
+  color: #60a5fa;
+  font-size: 7.5pt;
+  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  border: 1px solid #2563eb;
+}
+
+.cover-title {
+  font-size: 26pt;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px 0;
+  color: #ffffff;
+}
+
+.cover-subtitle {
+  font-size: 10.5pt;
+  color: #94a3b8;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.cover-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 20mm 0 10mm 0;
+}
+
+.cover-meta-item {
+  font-size: 8pt;
+}
+
+.cover-meta-label {
+  color: #64748b;
+  text-transform: uppercase;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 1px;
+}
+
+.cover-meta-val {
+  color: #f1f5f9;
+  font-weight: 600;
+  font-size: 8pt;
+}
+
+.cover-footer {
+  font-size: 7.5pt;
+  color: #64748b;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Architecture diagrams */
+.diagram-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 8px 10px;
+  margin: 0.6em 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  text-align: center;
+}
+
+.diagram-box svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Code walkthrough table */
+.code-walk-table {
+  margin: 0.4em 0;
+}
+
+.code-walk-table th {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+  font-size: 7pt;
+  padding: 3.5px 5px;
+}
+
+.code-walk-table td.col-line {
+  width: 40px;
+  text-align: center;
+  font-family: 'Fira Code', monospace;
+  font-size: 7pt;
+  font-weight: 600;
+  color: #64748b;
+  background: #f8fafc;
+  white-space: nowrap;
+  padding: 3.5px 4px;
+}
+
+.code-walk-table td.col-code {
+  width: 46%;
+  font-family: 'Fira Code', monospace;
+  font-size: 6.5pt;
+  line-height: 1.25;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 3.5px 5px;
+}
+
+.code-walk-table td.col-expl {
+  font-size: 7pt;
+  line-height: 1.3;
+  color: #334155;
+  padding: 3.5px 5px;
+}
+
+/* Subtle horizontal divider between adjacent items */
+.item-divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1em 0;
+}

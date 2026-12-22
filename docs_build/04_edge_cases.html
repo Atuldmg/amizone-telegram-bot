@@ -1,0 +1,339 @@
+<!-- SECTION 4: PROBLEMS ENCOUNTERED, ERRORS FIXED & EDGE-CASE ENGINEERING -->
+<h1 class="chapter-start">Section 4: Problems Encountered, Errors Fixed & Edge-Case Engineering</h1>
+
+<p>
+  Building a reliable production crawler against an unpredictable academic portal on macOS revealed ten significant real-world failure modes. This section documents the <b>Problem → Root Cause → Exact Code Fix → Verification</b> for each issue:
+</p>
+
+<h2>4.1 MacBook Sleep-Wake Network Debounce Guard</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When a MacBook is closed, <code>launchd</code> pauses scheduled jobs. When the lid opens, <code>launchd</code> triggers the delayed job instantly—before macOS has re-associated with Wi-Fi or completed DHCP lease acquisition. This resulted in premature <code>net::ERR_NAME_NOT_RESOLVED</code> crashes within Playwright.
+</div>
+<p><b>Root Cause:</b> macOS wakes the CPU and scheduled daemons in &lt;100ms, but Wi-Fi hardware negotiation and DNS server routing take between 1.5 and 4.0 seconds.</p>
+<p><b>The Code Fix:</b> Implemented <code>wait_for_network_debounce(max_wait_seconds=12)</code> in <code>main.py</code>. It performs active socket DNS resolution against <code>s.amizone.net</code> with progressive 0.6s polling intervals before any Chromium browser instance is launched.</p>
+
+<h2>4.2 macOS Launchd Missing Root CA Certificate Trust</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  The interactive Telegram Assistant ran without errors in a terminal session, but when loaded as a background daemon under <code>launchd</code> (<code>com.amizone.bot.plist</code>), every outbound HTTPS request to <code>api.telegram.org</code> failed silently:
+  <code>[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1077)</code>
+</div>
+<p><b>Root Cause:</b> User terminal sessions inherit <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code> from macOS shell profiles. In contrast, <code>launchd</code> daemons execute in an isolated environment without user environment variables. Python 3.14's OpenSSL dynamic library defaulted to a non-existent internal path, rejecting all TLS connections.</p>
+<p><b>The Code Fix:</b>
+  1. Injected <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code> into <code>com.amizone.bot.plist</code> and <code>com.amizone.auditor.plist</code>.<br>
+  2. Implemented <code>create_ssl_context()</code> in <code>telegram_bot.py</code> which explicitly loads macOS system certificates from <code>/etc/ssl/cert.pem</code> and attaches it directly to all <code>urllib.request.urlopen(..., context=self.ssl_context)</code> calls.
+</p>
+
+<h2>4.3 Telegram Polling Socket Timeout & Update Offset Skip Bug</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Students reported that Telegram bot commands were either taking 25+ seconds to reply or failing to reply completely.
+</div>
+<p><b>Root Cause:</b> Two simultaneous bugs were identified:<br>
+  1. <i>Fast-forward offset bug:</i> Startup code invoked <code>getUpdates?offset=-1</code>, skipping the user's latest incoming messages before they were processed.<br>
+  2. <i>Socket lock bug:</i> Telegram server-side hold (<code>timeout=25</code>) combined with Python's default socket timeout caused macOS socket read threads to hang.<br>
+  3. <i>Subprocess blocking:</i> The <code>/now</code> command was executing <code>subprocess.run()</code> synchronously on the main polling loop thread, freezing all responses for 20 seconds.
+</p>
+<p><b>The Code Fix:</b>
+  1. Switched to snappy server-side long-polling (<code>timeout=5</code>) with an explicit 10s socket timeout.<br>
+  2. Persisted <code>telegram_last_update_id</code> in SQLite so updates are strictly processed sequentially without skipping.<br>
+  3. Moved <code>/now</code> execution into an asynchronous daemon worker thread (<code>threading.Thread(target=_do_audit, daemon=True)</code>). Instant DB commands like <code>/status</code>, <code>/schedule</code>, and <code>/exam</code> reply in &lt;0.2 seconds.
+</p>
+
+<h2>4.4 SQLite Multi-Process Concurrency & WAL Mode Migration</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When the background audit crawler (<code>main.py</code>) was actively writing course attendance and tab hashes, simultaneous user queries on Telegram (<code>/status</code>) would crash with <code>sqlite3.OperationalError: database is locked</code>.
+</div>
+<p><b>Root Cause:</b> SQLite default journal mode (<code>DELETE</code>) uses exclusive file locks during write transactions, preventing any process from reading until the transaction commits.</p>
+<p><b>The Code Fix:</b> Migrated the database connection layer in <code>db.py</code> to <b>Write-Ahead Logging (WAL)</b> mode:
+  <code>conn.execute("PRAGMA journal_mode=WAL;")</code> and <code>conn.execute("PRAGMA busy_timeout=10000;")</code>. WAL allows unlimited concurrent readers alongside active write transactions with zero locking contention.
+</p>
+
+<h2>4.5 Substring Matching Bug on Promotional Modal Text ("depending")</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  The bot's <code>/fees</code> command erroneously reported an urgent pending fee warning even though the student had paid 3rd semester fees months ago and the Home dashboard explicitly confirmed "No Fee Due".
+</div>
+<p><b>Root Cause:</b> Amizone embeds a promotional modal from GrayQuest at the bottom of the Fee Details tab containing the text: <i>"...Select an EMI option depending on your convenience."</i> The parser checked <code>if "pending" in line.lower()</code>, which matched the substring <b>"pending"</b> inside <b>"de-pending"</b>!</p>
+<p><b>The Code Fix:</b>
+  1. Added an authoritative check against the Home tab header (<code>Line 3: "No Fee Due"</code>).<br>
+  2. Replaced loose substring matching with regex word boundaries (<code>\b(?:unpaid|overdue|late fee|fee due|amount due)\b</code>).<br>
+  3. Added an explicit ignore list for partner promotional text (<code>grayquest</code>, <code>emi</code>, <code>insurance</code>).
+</p>
+
+<h2>4.6 ASP.NET Unskippable Pop-up Modals & Feedback Overlays</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Amity University frequently pushes mandatory unskippable feedback forms, event registrations, and anti-ragging notices that appear upon login, covering the viewport and intercepting all click events.
+</div>
+<p><b>Root Cause:</b> Bootstrap/jQuery modal backdrops (<code>.modal-backdrop</code>) prevent interaction with underlying navigation elements. Playwright throws <code>TimeoutError: element is not clickable</code>.</p>
+<p><b>The Code Fix:</b> Engineered a four-tier modal suppression loop in <code>crawler.py</code>:
+  1. Searches for standard dismiss buttons (<code>button[data-dismiss="modal"]</code>, <code>.close</code>, <code>#btnDismiss</code>).<br>
+  2. Dispatches native <code>Escape</code> keyboard events.<br>
+  3. Injects client-side DOM cleanup scripts removing <code>.modal</code> and <code>.modal-backdrop</code> elements directly from the DOM tree.<br>
+  4. Removes the CSS <code>overflow: hidden</code> lock from the HTML body so scrolling and clicks resume unimpeded.
+</p>
+
+<h2>4.7 Zero-Attendance & Exempt Course Handling (0/0 Ratio)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Non-credit courses, research seminars, or exempt subjects with 0 attended out of 0 conducted classes (e.g., <code>0/0</code>) were triggering division-by-zero crashes or false debarment alerts (&lt;75%).
+</div>
+<p><b>The Code Fix:</b> In <code>analyzer.py</code>, attendance percentage calculation explicitly checks total lectures:
+  <code>pct = (attended / total * 100.0) if total &gt; 0 else 100.0</code>. 
+  Exempt courses display as <code>N/A (0/0)</code> and are excluded from critical attendance alarm rules.
+</p>
+
+<h2>4.8 Telegram HTML Character Limits & Formatting Constraints</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Telegram messages have a strict 4,096-character limit and mobile clients wrap monospace tables wider than 25 characters, rendering complex attendance tables illegible. Furthermore, unescaped <code>&lt;</code>, <code>&gt;</code>, or <code>&amp;</code> characters in error strings crash the Telegram API with HTTP 400.
+</div>
+<p><b>The Code Fix:</b>
+  1. Enforced a strict ≤25 character column budget per row inside native expandable code blockquotes (<code>&lt;blockquote expandable&gt;&lt;code&gt;...&lt;/code&gt;&lt;/blockquote&gt;</code>).<br>
+  2. Sanitized all dynamic strings using <code>html.escape()</code>.<br>
+  3. Implemented automatic plain-text fallback in <code>send_message()</code>: if Telegram rejects an HTML tag, the bot strips all tags via regex and re-dispatches the message as clean plain text.
+</p>
+
+<h2>4.9 Decoupling Examination Logistics (/exam) from Academic Targets (/targets) & Dynamic Venue Parsing</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Initial versions conflated examination schedule tracking with grade target calculation under a single overloaded command. When users ran <code>/exam</code>, they received mathematical theory target marks instead of practical exam logistics (examination date, start time, countdown, room number, floor, building block, and campus entry gate). Furthermore, Amity's portal publishes seating plans asynchronously: immediate upcoming exams have detailed venue allocations (e.g., <code>Block - I2 , Fourth Floor , Room No -405 • Campus Entry :- From Gate No : 2</code>), while future datesheet entries lack seating metadata until 24–48 hours prior.
+</div>
+<p><b>Root Cause:</b> Student needs during exam season require two distinct cognitive flows: immediate logistical preparedness (where and when to physically sit) versus academic threshold modeling (how many marks out of 60 are required for an A+). Parsing seating data requires multi-line token scanning across variable DOM rows without crashing when venue metadata is absent.</p>
+<p><b>The Code Fix:</b>
+  1. Cleanly separated commands: <code>/exam</code> exclusively tracks datesheet, paper timings, dynamic countdowns, and room/block seating allocations; <code>/targets</code> evaluates reverse internal-assessment target marks.<br>
+  2. Enhanced <code>parse_exam_schedule()</code> in <code>analyzer.py</code> to scan multi-line venue tokens (matching <code>room</code>, <code>block</code>, <code>hall</code>, <code>seat</code>, <code>location</code>, <code>campus entry</code>, <code>gate</code>) and clean them into scannable strings (<code>Block I2, 4th Floor, Room 405</code> • <code>Entry: Gate 2</code>).<br>
+  3. Formatted <code>handle_exam()</code> in <code>telegram_bot.py</code> to highlight immediate papers with countdown badges (<code>🔥 TODAY</code>, <code>⚡ TOMORROW</code>, <code>⏳ In N days</code>), fallback to <i>Venue not allocated yet</i> for distant papers, fold completed examinations into expandable native blockquotes without leading blank lines, and provide 1-tap inline buttons to view targets or sync live.
+</p>
+
+<h2>4.10 Attendance Safe-Skips Math: 78% Buffer Target vs. 75% Debarment Floor</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Early bot releases labeled attendance buffers as <code>Safe (Above 78%)</code> while computing skips using Amity's 75% debarment denominator (<code>floor((attended - 0.75 * total) / 0.75)</code>). For instance, in Java (59/64), skipping 14 lectures brought attendance to 59/78 = 75.6%—satisfying the 75% debarment floor but violating the 78% safety target!
+</div>
+<p><b>Root Cause:</b> Conflating the strict minimum university debarment line (75.0%) with the student's operational buffer target (78.0%).</p>
+<p><b>The Code Fix:</b>
+  1. Parameterized <code>compute_safe_skips(attended, total, short=False, target_pct=78.0)</code> in <code>notifier.py</code>.<br>
+  2. Evaluated skips strictly against 78.0%: <code>skips = int((attended - 0.78 * total) / 0.78)</code>, guaranteeing that even after taking all calculated skips, attendance remains mathematically at or above 78.0% (e.g. Java correctly yields <code>+11</code>, CompMath yields <code>+10</code>).<br>
+  3. Synchronized <code>/status</code>, <code>/predict</code>, and dashboard alerts to use the identical 78.0% boundary.
+</p>
+
+<h2>4.11 Exam-Aware Daily Timetable & Cross-Tab Schedule Reconciliation</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  On official examination days when regular university lectures were suspended, <code>/schedule</code> celebrated with <i>No scheduled lectures tomorrow 🎉</i> even though an end-term examination (e.g. <code>CompMath (MATH125)</code> at 14:00 in Block I2) was scheduled for that exact day.
+</div>
+<p><b>Root Cause:</b> <code>latest_schedule</code> extracted data exclusively from the Home dashboard's <code>.my-classes</code> lecture widget, which goes empty during examination weeks.</p>
+<p><b>The Code Fix:</b>
+  Integrated cross-tab reconciliation in <code>handle_schedule()</code>: the bot cross-queries the <code>Exam Schedule</code> tab for today's and tomorrow's calendar dates. When an exam is detected, the empty-lecture message is replaced with an authoritative exam banner displaying start time, course code, and cleaned venue details.
+</p>
+
+<h2>4.12 Telegram 1-Tap Inline Keyboard Callbacks & Edit-in-Place Audits</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Running <code>/now</code> flooded the chat with two separate messages (initial "Starting..." followed by completion), and navigating between commands required tedious manual typing on mobile keyboards.
+</div>
+<p><b>The Code Fix:</b>
+  1. Converted <code>handle_now()</code> into an edit-in-place workflow via <code>editMessageText</code>, mutating the initial progress notice into <code>✅ Sync complete in 13.4s • 0 changes</code> in a single message.<br>
+  2. Implemented native <b>Inline Keyboards</b> on all bot responses (<code>[ 🎯 View Targets ]</code>, <code>[ 📝 All Exams ]</code>, <code>[ 🔄 Sync Now ]</code>) coupled with a non-blocking <code>callback_query</code> event listener in <code>poll_updates()</code> and <code>answerCallbackQuery</code>.
+</p>
+
+<h2>4.13 Autonomous Zero-Touch Headless Scraping vs. --headed Emergency Recovery</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Users frequently worry that anti-bot gates (such as Cloudflare Turnstile verification) will break hands-free background automation by requiring manual user interaction on every crawl, defeating the purpose of an autonomous copilot.
+</div>
+<p><b>Root Cause:</b> Traditional headless bots using stripped Chromium builds ("Chrome for Testing") lack genuine user-agent telemetry, font catalogs, and persistent TLS state, prompting WAFs to throw interactive verification challenges on every request.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Zero-Touch Autonomous Execution:</b> Configured <code>crawler.py</code> to launch the system's native Google Chrome binary with a persistent profile (<code>~/.amizone_browser_profile</code>) and automation flag masking (<code>--disable-blink-features=AutomationControlled</code>). This passes Cloudflare Turnstile token validation automatically in under 1 second without human intervention.<br>
+  2. <b><code>--headed</code> as Emergency Diagnostic Fallback:</b> Visible browser mode (<code>python3 main.py --headed</code>) is reserved strictly as an exceptional recovery fallback. It is only required if university IT pushes an unexpected breaking UI redesign, full-screen mandatory feedback surveys, or during initial setup—returning immediately to 100% headless, invisible background execution once resolved.
+</p>
+
+<h2>4.14 Decoupled Zero-Interference Sync Memory Architecture (/sync vs /now)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Users querying synchronization status on mobile Telegram often triggered an expensive, blocking 20–35 second full-portal crawl on their Mac. When the Mac was closed, sleeping, or running heavy compilation tasks, invoking <code>/sync</code> or tapping the <code>[ 🔄 Sync ]</code> inline button needlessly spun up Chrome processes, drained battery, or failed when the host machine was away.
+</div>
+<p><b>Root Cause:</b> Conflating an instantaneous <i>state inspection query</i> ("what is the memory of the last sync?") with an active <i>data mutation pipeline</i> ("launch Chrome and crawl 10 portal tabs right now").</p>
+<p><b>The Code Fix:</b>
+  1. <b>Decoupled Sync Memory (<code>/sync</code>):</b> Implemented <code>handle_sync()</code> in <code>telegram_bot.py</code>. It inspects local SQLite state (<code>amizone_tabs.db</code>) and the exported <code>sync_snapshot.json</code> in under 0.05 seconds, immediately rendering audit freshness (<i>Synced 2m ago</i>), overall portal status, course attendance safety buffers, and the next upcoming exam milestone—with <b>zero Mac browser interference</b> and zero CPU impact.<br>
+  2. <b>Explicit Force Live Crawl (<code>/now</code>):</b> Reserved <code>handle_now()</code> specifically for explicit manual crawl triggers (via <code>/now</code>, <code>/crawl</code>, or the inline <code>[ ⚡ Force Live Crawl ]</code> button), providing live edit-in-place progress reporting.<br>
+  3. <b>Decoupled Cloud Export:</b> Added <code>write_sync_snapshot()</code> to <code>Notifier</code>. Every completed audit writes a clean, serialized JSON snapshot (<code>sync_snapshot.json</code>) that can be served anywhere—including remote servers or cloud runners—without touching the Mac host.
+</p>
+
+<h2>4.15 24/7 Cloud Assistant Deployment on Render.com & Zero-Mac Dependency Webhook Architecture</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When users closed their MacBook lid on battery or powered down their laptop while travelling to campus, local daemon polling ceased. Telegram messages sent from mobile devices queued unanswered in the cloud until the MacBook was manually reopened.
+</div>
+<p><b>Root Cause:</b> Running the interactive Telegram listener on a mobile client machine whose power management suspends network interfaces and CPU execution during sleep.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Decoupled Cloud Microservice (<code>cloud_bot.py</code>):</b> Created a standalone FastAPI microservice deployed to Render.com (<code>https://&lt;your-service&gt;.onrender.com</code>) that runs as an always-available cloud endpoint (within free-tier sleep/wake constraints).<br>
+  2. <b>Push-Based Memory Synchronization:</b> Equipped <code>Notifier.write_sync_snapshot()</code> with an automated HTTP push hook (<code>POST /sync-snapshot</code> with <code>X-Sync-Secret</code> authentication). Whenever the residential Mac crawler runs scheduled audits, it syncs structured attendance, exam logistics, and fee states directly to the cloud memory.<br>
+  3. <b>Telegram Webhook Architecture:</b> Registered Telegram Webhooks pointing to <code>/telegram</code>, enabling instant 0.05s response times to <code>/sync</code>, <code>/status</code>, <code>/schedule</code>, <code>/exam</code>, <code>/targets</code>, and <code>/fees</code> with 100% independence from whether the user's laptop is awake, sleeping, or powered off.
+</p>
+
+<h2>4.16 Discord HTTP Interactions & Native Slash Commands (Zero-Gateway Architecture)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Traditional Discord bots require a permanent WebSocket connection (Gateway), consuming RAM and crashing whenever server memory exceeds free-tier limits or connections jitter.
+</div>
+<p><b>Root Cause:</b> Standard Discord libraries (<code>discord.py</code>) maintain persistent full-duplex socket connections that keep containers active 24/7, incompatible with stateless cloud hosts.</p>
+<p><b>The Code Fix:</b>
+  1. <b>HTTP Interactions Endpoint (<code>POST /discord</code>):</b> Implemented pure HTTP Interaction handling in <code>cloud_bot.py</code>. Discord delivers interactions via HTTPS POST.<br>
+  2. <b>Cryptographic Ed25519 Verification:</b> Verified incoming Discord requests using public key cryptography (<code>X-Signature-Ed25519</code> + <code>X-Signature-Timestamp</code>) via <code>cryptography</code> and <code>pynacl</code> fallback.<br>
+  3. <b>Native Slash Commands:</b> Registered 7 slash commands (<code>/status</code>, <code>/schedule</code>, <code>/exam</code>, <code>/targets</code>, <code>/fees</code>, <code>/sync</code>, <code>/now</code>) globally and directly to the server guild for instant propagation with rich Discord embeds.
+</p>
+
+<h2>4.17 Two-Way Cloud Bridge & macOS OpenSSL CA Certificate Resolution</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Triggering <code>/now</code> from mobile needed to signal the user's MacBook to run an on-demand Playwright audit behind home NAT/firewalls. However, when <code>cloud_bridge.py</code> ran as a macOS LaunchAgent (<code>com.amizone.bridge.plist</code>), outbound heartbeats crashed with <code>[SSL: CERTIFICATE_VERIFY_FAILED] unable to get local issuer certificate</code>.
+</div>
+<p><b>Root Cause:</b> LaunchAgents execute in non-interactive system sessions that do not inherit user shell environment variables (such as <code>SSL_CERT_FILE</code>), leaving Python's OpenSSL engine without trusted root certificates.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Lightweight 15-Second Heartbeat Bridge (<code>cloud_bridge.py</code>):</b> An outbound daemon running under <code>com.amizone.bridge</code> polls Render every 15s. If a mobile user requests <code>/now</code>, Render dispatches a crawl task; the Mac executes <code>main.py</code>, pushes the fresh snapshot, and sends completion follow-ups.<br>
+  2. <b>System Root CA Binding:</b> Configured <code>get_ssl_context()</code> in <code>cloud_bridge.py</code> to explicitly load <code>/etc/ssl/cert.pem</code> into the SSL context, and injected <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code> into <code>com.amizone.bridge.plist</code>.
+</p>
+
+<h2>4.18 Phantom Course '0' Attendance Leak from Amizone Dashboard Tier Summary Table</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Scanning the Amizone Home dashboard generated false-alarm notifications claiming: <code>⚠️ Low Attendance: '0' is at 75.0% (Below threshold 78.0%)</code>, even when all actual enrolled courses had attendance exceeding 91%.
+</div>
+<p><b>Root Cause:</b> On the Amizone student home page, an attendance tier summary widget renders an HTML table:
+  <code>&lt;tr&gt;&lt;td&gt;Above 85%&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;/tr&gt;</code>,
+  <code>&lt;tr&gt;&lt;td&gt;75% to 85%&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;/tr&gt;</code>, and
+  <code>&lt;tr&gt;&lt;td&gt;Below 75%&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;/tr&gt;</code>.
+  In <code>analyzer.py</code>, <code>evaluate_attendance()</code> iterated over all table rows searching for percentage regex patterns (<code>\d+%</code>). When evaluating row <code>['75% to 85%', '0']</code>, it matched <code>75%</code>, assigned the course title to the adjacent cell (<code>'0'</code>), and triggered a low attendance alert because <code>0.0 &lt; 75.0 &lt; 78.0</code>.
+</p>
+<p><b>The Code Fix:</b>
+  1. <b>Summary Label Exclusion Filter:</b> In <code>evaluate_attendance()</code>, added strict guards discarding any candidate course title that is purely numeric (<code>course_title.isdigit()</code>), shorter than 3 characters, or contains summary keywords (<code>"above"</code>, <code>"below"</code>, <code>"between"</code>, <code>"summary"</code>, <code>"task"</code>).<br>
+  2. <b>Domain Object Isolation:</b> In <code>analyze_tab()</code>, when <code>parse_courses()</code> successfully parses structured course cards, low attendance alerts are derived <b>exclusively</b> from genuine <code>CourseRecord</code> instances with <code>total &gt; 0</code>.
+</p>
+
+<h2>4.19 Zero-Change Alert Suppression & Discord @everyone Mention Protection</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  The bot sent urgent notifications to Telegram and Discord with <code>@everyone</code> mentions titled <code>🚨 AMIZONE UPDATE DETECTED (0 change(s))</code>, accompanied by generic placeholder copy ("Academic status or examination alert requires your immediate attention").
+</div>
+<p><b>Root Cause:</b> In <code>notifier.py</code>, <code>send_discord_report()</code> and <code>send_telegram_report()</code> triggered push alerts whenever <code>is_all_clear</code> resolved to <code>False</code>. Because the phantom course <code>'0'</code> bug marked the scan urgent, push alerts were dispatched even when <code>deltas</code> was an empty list (<code>[]</code>). Furthermore, <code>send_telegram_change_alert()</code> lacked a guard verifying <code>if not deltas</code>.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Strict Non-Empty Delta Enforcement:</b> Refactored both <code>send_discord_change_alert()</code> and <code>send_telegram_change_alert()</code> to immediately return <code>False</code> if <code>not deltas</code>.<br>
+  2. <b>Deltas-Only Push Trigger:</b> Refactored dispatch logic so secondary event push alerts and <code>@everyone</code> mentions only execute when genuine, verified content diffs exist (<code>if deltas: ...</code>).
+</p>
+
+<h2>4.20 Local Process Concurrency Collisions, Browser Profile Lock, & False Outage Alarms</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  At 8:00 PM, Discord received an urgent alert: <code>@everyone ⚠️ Amizone Portal is Down (Portal crawl paused: BrowserType.launch_persistent_context: Opening in existing browser session...)</code>, followed immediately by a second update alert.
+</div>
+<p><b>Root Cause:</b> <code>com.amizone.auditor.plist</code> was configured to run automatically at 8:00 PM. Simultaneously, an on-demand audit command or bridge trigger ran on the Mac. Both processes attempted to launch Playwright Chromium using the same persistent user data directory (<code>browser_profile/</code>). Playwright threw an exclusive file lock collision exception. In <code>main.py</code>, the crawler error handler caught this exception and erroneously called <code>send_discord_status_alert()</code>, mistaking a local process collision for Amizone server downtime.</p>
+<p><b>The Code Fix:</b>
+  1. <b>POSIX Kernel File Locking (<code>ProcessLock</code>):</b> Implemented kernel-level mutual exclusion in <code>main.py</code> using <code>fcntl.flock(fd, LOCK_EX | LOCK_NB)</code> on <code>.crawl.lock</code>. When an audit is in progress, overlapping background runs cleanly log an informative message and exit without error or browser collision.<br>
+  2. <b>Outage Alert Decoupling:</b> Removed status alert dispatching from local crawler exception blocks. <code>send_discord_status_alert()</code> is now triggered strictly by the HTTP pre-flight health probe (<code>check_portal_health()</code>), ensuring local errors never ping <code>@everyone</code>.
+</p>
+
+<h2>4.21 SQLite Multi-Process Concurrency Resilience & Safe Audit State Persistence</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  On-demand crawl dispatches occasionally failed after 88 seconds with: <code>⚠️ Live Crawl Failed (88.0s) — File "notifier.py", line 692, in dispatch: self.db.set_state("last_audit_time", ...)</code> due to an unhandled <code>sqlite3.OperationalError: database is locked</code>.
+</div>
+<p><b>Root Cause:</b> When multiple processes (such as <code>cloud_bridge.py</code>, <code>telegram_bot.py</code>, or scheduled <code>main.py</code>) accessed <code>amizone_tabs.db</code> concurrently, SQLite's busy timeout was exceeded during write transactions. Line 692 in <code>notifier.py</code> was unprotected by exception handling, causing an entire audit routine to abort despite all DOM data being successfully scraped.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Extended Busy Timeout & Exponential Backoff Retries:</b> In <code>db.py</code>, set <code>PRAGMA busy_timeout=30000;</code> (30 seconds) and added 5-attempt retry loops with exponential backoff (0.5s, 1.0s, 1.5s, 2.0s, 2.5s) to <code>set_state()</code>, <code>upsert_tab()</code>, and <code>upsert_course()</code>.<br>
+  2. <b>Safe Audit State Persistence:</b> Wrapped <code>self.db.set_state("last_audit_time", ...)</code> and <code>self.write_sync_snapshot()</code> inside a dedicated <code>try/except</code> block in <code>notifier.py</code>, guaranteeing that a transient database lock can never fail or abort a completed audit.
+</p>
+
+<h2>4.22 Fast Quick Scan (/quick) vs Deep Audit (/now) Architectural Partitioning</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Executing a full 10-tab audit on every mobile command consumed 18–88 seconds of crawler time, placing unnecessary load on the user's laptop and delaying instant attendance checks.
+</div>
+<p><b>Root Cause:</b> Previously, only a single monolithic <code>crawl_all()</code> routine existed, visiting all sidebar tabs (Courses, Faculty, Result, Exam Schedule, Fees) regardless of whether the user simply wanted an instant attendance check.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Fast Home-Only Scan (<code>--home-only</code> / <code>/quick</code>):</b> Extracted attendance counters, percentages, and today's/tomorrow's timetable from the primary dashboard page in a single ~4-second hop, immediately releasing browser resources.<br>
+  2. <b>Selective Memory Merging (<code>write_sync_snapshot()</code>):</b> When a quick scan completes, <code>sync_snapshot.json</code> updates live attendance and schedules while preserving previously audited examination dates, venues, and internal assessment marks from cache.
+</p>
+
+<h2>4.23 Midnight Calendar Date Rollover & Empty Event Noise Filtering</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  At 12:00 AM, the bot dispatched an urgent notification with <code>@everyone</code> titled <code>🚨 AMIZONE UPDATE DETECTED (4 change(s))</code> with lines: <code>November 25, 2026</code>, <code>No events to display</code>, <code>No Happening exists for you.</code>, and <code>Tuesday</code>.
+</div>
+<p><b>Root Cause:</b> When midnight strikes, Amizone's calendar and timetable widgets roll over the date and weekday. In <code>analyzer.py</code>, <code>difflib.ndiff</code> detected these new strings and treated the midnight date rollover as a genuine portal update. Furthermore, empty calendar placeholder messages ("No Happening exists for you") were mistakenly flagged as new notices.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Diff Line Noise Classifier (<code>is_ignorable_diff_line</code>):</b> Implemented in <code>ContentAnalyzer</code> to discard dates (regex for month names, timestamps, standard date formats), days of the week, single-digit counters, and empty-state placeholder strings (<code>"no events to display"</code>, <code>"no happening exists"</code>).<br>
+  2. <b>True Content Change Gate:</b> In <code>analyze_tab()</code>, if all added diff lines are classified as noise, the tab status is automatically reverted to <code>UNCHANGED</code>, ensuring the bot remains completely silent across midnight date transitions.
+</p>
+
+<h2>4.24 Cross-Platform Rich Markup Formatting (Telegram HTML vs Discord Markdown)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Discord change alert embeds leaked raw, unrendered HTML tags: <code>• &lt;b&gt;Home / Dashboard:&lt;/b&gt; ...</code> and <code>• &lt;b&gt;&lt;code&gt;CSIT248&lt;/code&gt;&lt;/b&gt;: Attendance updated ...</code>.
+</div>
+<p><b>Root Cause:</b> <code>deltas</code> strings were originally formatted exclusively for Telegram using HTML tags (<code>&lt;b&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;a&gt;</code>). When these delta strings were pushed into Discord webhook payloads, Discord's Markdown parser displayed the raw HTML tags as literal text.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Bidirectional Markup Transformer (<code>html_to_discord_markdown</code>):</b> In <code>notifier.py</code>, created a converter that transforms <code>&lt;b&gt;...&lt;/b&gt;</code> into <code>**...**</code>, <code>&lt;code&gt;...&lt;/code&gt;</code> into <code>`...`</code>, <code>&lt;i&gt;...&lt;/i&gt;</code> into <code>*...*</code>, and <code>&lt;a href="..."&gt;...&lt;/a&gt;</code> into <code>[...](...)</code>.<br>
+  2. <b>Isolated Platform Dispatch:</b> Both <code>send_discord_report()</code> and <code>send_discord_change_alert()</code> now transform delta entries through <code>html_to_discord_markdown()</code> prior to constructing embeds.
+</p>
+
+<h2>4.25 Stale Exam Countdowns &amp; Midnight Snapshot Schedule Drift</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When <code>sync_snapshot.json</code> was captured prior to midnight or via a fast <code>--home-only</code> scan, static integer fields like <code>days_until: 1</code> and <code>schedule.today.date: "Tuesday, 24 Nov"</code> became off by one calendar day once midnight passed.
+</div>
+<p><b>Root Cause:</b> Cached JSON stores fixed integers computed at crawl time. Waiting until the next scheduled <code>launchd</code> sweep meant UI widgets reading the snapshot directly displayed yesterday's timetable or an outdated exam countdown.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Live Calendar &amp; Second-Precision Recalculation:</b> In <code>AmizoneMenuBar.swift</code>, <code>ExamItem.liveDaysUntil(referenceDate:)</code> and <code>examStartDate()</code> parse <code>dd/MM/yyyy HH:mm</code> dynamically against the Mac's live clock every second.<br>
+  2. <b>Smart Timetable Date Promotion:</b> <code>timetableTabSection</code> compares <code>snapshot.schedule.tomorrow.date</code> against the live calendar date and automatically promotes tomorrow's classes to the <b>TODAY</b> card across midnight, while overlaying any exams scheduled for that day.
+</p>
+
+<h2>4.26 Circular Ring Stroke Caps &amp; Dynamic NSPopover Sizing</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Early horizontal bars suffered from misaligned safe-skip capsules and crowded columns; additionally, adding segmented tabs caused <code>NSPopover</code> to risk clipping header or footer edges when height changed between views.
+</div>
+<p><b>Root Cause:</b> Variable-width HStack labels shifted neighboring capsules left or right, while standard <code>NSHostingController</code> without explicit sizing options cached the initial popover frame height.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Amizone Circular Rings:</b> Replaced horizontal bars with <code>50×50pt</code> SwiftUI <code>Circle().trim(...)</code> rings using flat <code>.butt</code> stroke caps rotated <code>-90°</code> with 2-decimal tabular percentages inside, paired with fixed-width columns and alternating row tinting.<br>
+  2. <b>Auto-Sizing Popover Controller:</b> Enabled <code>hostingController.sizingOptions = .preferredContentSize</code> alongside <code>.fixedSize(horizontal: false, vertical: true)</code> so switching between <b>Overview</b>, <b>Timetable</b>, and <b>Exams</b> smoothly resizes the macOS popover frame with zero clipping.
+</p>
+
+<h2>4.27 Campus Holidays Showing Company Placement Names (<code>_extract_month_holidays</code>)</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>The Web/PWA Timetable tab displayed company-like placement names (e.g. <code>EID Parry (India) Ltd</code>, <code>HeidelbergCement India Ltd</code>) under <i>Campus Holidays</i> while the Mac Menu Bar showed none.</div>
+<p><b>Root Cause:</b> The Swift view filtered <code>holidays</code> with <code>$0.isCurrentMonth ?? true</code>, whereas <code>_extract_month_holidays()</code> in <code>cloud_bot.py</code> read raw <code>holidays</code> entries without checking <code>is_current_month: false</code>.</p>
+<p><b>Fix &amp; Verification (<code>43118ff</code>):</b> Updated <code>_extract_month_holidays()</code> to skip entries where <code>h.get("is_current_month") is False</code>. Verified <code>payload["holidays"]["items"] == []</code> against the live snapshot and added regression coverage.</p>
+
+<h2>4.28 Spurious Yellow Low-Buffer Warning on 100% Attendance</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>Courses at <code>100.00%</code> attendance (such as Japanese <code>7/7</code> with only <code>+1 safe</code> margin) rendered an amber warning ring and badge despite zero risk of debarment.</div>
+<p><b>Root Cause:</b> Both <code>cloud_bot.py</code> and <code>AmizoneMenuBar.swift</code> applied a secondary warning state when <code>pct &gt;= threshold</code> and safe-skip buffer was small, conflating small class counts with low percentage.</p>
+<p><b>Fix &amp; Verification (<code>3aa4164</code>):</b> Removed the low-buffer warning branch so any course meeting <code>greenThreshold</code> renders safe green across both surfaces; verified visually on Overview cards.</p>
+
+<h2>4.29 Attendance Ring Precision Regression (1 vs. 2 Decimals)</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>Early motion Step 1 formatting rounded circular ring percentages to 1 decimal (<code>93.8%</code> instead of baseline <code>93.75%</code>, <code>91.7%</code> vs. <code>91.67%</code>).</div>
+<p><b>Root Cause:</b> Initial count-up tween formatting defaulted to <code>toFixed(1)</code> / <code>decimals: 1</code> inside the compact <code>50px</code> SVG/SwiftUI ring.</p>
+<p><b>Fix &amp; Verification (<code>33da7c1</code>):</b> Restored <code>toFixed(2)</code> and <code>decimals: 2</code> alongside slightly compact ring label sizing (<code>8.8px</code> CSS, <code>9.2pt</code> SwiftUI); Playwright &amp; preview renders verified exact match (<code>100.00%, 93.75%, 91.67%, 92.19%, 93.33%</code>).</p>
+
+<h2>4.30 Light-Theme WCAG AA Small-Text Contrast Failures</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>In the initial Study Cockpit light palette, muted helper text, safe green labels, and amber warning text failed the <code>4.5:1</code> small-text WCAG AA contrast ratio on light surfaces.</div>
+<p><b>Root Cause:</b> Light-mode semantic ink tokens reused high-saturation dark-theme hues against <code>#FFFFFF</code> and <code>#EEF2F8</code> backgrounds.</p>
+<p><b>Fix &amp; Verification (<code>fb4f3d6</code>):</b> Measured exact relative luminance ratios in Python and darkened the tokens across both <code>cloud_bot.py</code> and <code>AmizoneMenuBar.swift</code> to <code>text-muted: #526075</code>, <code>safe-text: #166534</code>, and <code>warn-text: #92400E</code>, bringing every card/pill pairing ≥4.5:1.</p>
+
+<h2>4.31 Verification-Script Bugs Misattributed During Motion Testing</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div><code>verify_motion_step4.py</code> failed intermittently on three assertions (stale <code>examsNextCd</code> tick, JSON serialization error on <code>Request</code>, and ring mismatch in <code>demo_urgent</code>), initially looking like app regressions.</div>
+<p><b>Root Cause:</b> Pure test harness bugs—never app logic bugs: (1) a fixed <code>1200ms</code> sleep straddled the <code>1s</code> timer boundary; (2) Playwright <code>page.route</code> passed <code>(route, request)</code> into a helper whose 2nd default parameter expected the payload dict; (3) reading ring text at <code>200ms</code> caught the <code>720ms</code> count-up mid-animation.</p>
+<p><b>Fix &amp; Verification:</b> Updated only the scratch Playwright test script to use <code>wait_for_function</code>, a factory closure for routes, and an <code>850ms</code> animation settle wait; zero application lines were changed before all assertions passed.</p>
+
+<h2>4.32 Git-Tracked Runtime Artifacts (<code>dashboard.html</code> &amp; <code>sync_snapshot.json</code>)</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>Adding <code>dashboard.html</code> and <code>sync_snapshot.json</code> to <code>.gitignore</code> did not stop <code>git status</code> from showing edits after audits ran.</div>
+<p><b>Root Cause:</b> Git tracks already-indexed files even when matched by <code>.gitignore</code> rules.</p>
+<p><b>Fix &amp; Verification (<code>b12793b</code>):</b> Executed <code>git rm --cached dashboard.html</code> so generated local dashboards stay untracked. Intentionally kept <code>sync_snapshot.json</code> tracked in Git so Render cold-starts always boot with a valid seed snapshot (never committed during routine feature branches).</p>
+
+<h2>4.33 Mobile Widget Staying Stale Across Local Feature Branch Work</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>After fixes (such as holiday filtering in <code>43118ff</code>) passed locally, the Android PWA still displayed old company-name holidays.</div>
+<p><b>Root Cause:</b> Render auto-deploys exclusively from <code>origin/main</code> (then at <code>fb4f3d6</code>), whereas work lived only on the unmerged local <code>feat/motion</code> branch (<code>/widget</code> already returned <code>Cache-Control: no-store</code> with no Service Worker).</p>
+<p><b>Fix &amp; Verification:</b> Fast-forwarded <code>main</code> cleanly to <code>ad3d8d5</code> (<code>git merge --ff-only feat/motion</code>), pushed <code>origin/main</code>, and confirmed Render container restart via <code>/health</code> (<code>uptime_seconds</code> reset from <code>4559.2s</code> to <code>80.1s</code>).</p>

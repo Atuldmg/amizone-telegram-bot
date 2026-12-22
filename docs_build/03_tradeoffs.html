@@ -1,0 +1,92 @@
+<!-- SECTION 3: ARCHITECTURAL DECISIONS & TRADE-OFF MATRIX -->
+<h1 class="chapter-start">Section 3: Architectural Decisions & Trade-Off Matrix</h1>
+
+<p>
+  Every layer in <b>AmizoneAuditor</b> was chosen through rigorous trade-off evaluation against alternative libraries and paradigms. This matrix outlines <b>why</b> specific technologies were chosen and the concrete failures observed with the alternatives:
+</p>
+
+<h2>3.1 Core Architecture Trade-Off Matrix ("Why X Instead of Y")</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 18%;">Dimension</th>
+      <th style="width: 22%;">Chosen Solution</th>
+      <th style="width: 22%;">Rejected Alternative</th>
+      <th style="width: 38%;">Architectural Rationale & Trade-Off Analysis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Language & Ecosystem</b></td>
+      <td><b>Python 3.14</b></td>
+      <td>TypeScript / Node.js or Swift</td>
+      <td>Python offers unparalleled native string-processing libraries (<code>difflib</code>, <code>re</code>), first-class SQLite support, multi-threaded subprocess management, and rich testing tooling (<code>pytest</code>) with minimal runtime overhead.</td>
+    </tr>
+    <tr>
+      <td><b>Browser Automation</b></td>
+      <td><b>Playwright (Chromium)</b></td>
+      <td>Selenium or Pure HTTP Requests (<code>requests</code>/<code>httpx</code>)</td>
+      <td>Amizone's ASP.NET WebForms rely heavily on client-side JS evaluation, ViewState postbacks, and AJAX partial updates. Pure HTTP scraping fails on session tokens and dynamic modals. Selenium is significantly heavier, slower, and lacks Playwright's auto-waiting and resilient dialog-kill handlers.</td>
+    </tr>
+    <tr>
+      <td><b>HTML Sanitization</b></td>
+      <td><b>BeautifulSoup4 (<code>html.parser</code>)</b></td>
+      <td><code>lxml</code> or Regex alone</td>
+      <td>Amizone's HTML markup is frequently malformed and non-standard. <code>lxml</code> strictly fails on malformed DOM trees without external C-bindings, while regex cannot parse nested structures. BS4 with the built-in parser is fast, robust, and zero-dependency on macOS.</td>
+    </tr>
+    <tr>
+      <td><b>Storage Engine</b></td>
+      <td><b>SQLite (WAL Mode)</b></td>
+      <td>JSON / CSV flat files or PostgreSQL</td>
+      <td>Flat JSON files risk corrupted writes during unexpected MacBook shutdowns or sleep events. PostgreSQL requires an active server daemon consuming RAM. SQLite embedded with <b>Write-Ahead Logging (WAL)</b> provides atomic transactions, sub-millisecond lookups, and concurrent multi-process reads.</td>
+    </tr>
+    <tr>
+      <td><b>Change Detection</b></td>
+      <td><b>SHA-256 + <code>difflib.unified_diff</code></b></td>
+      <td>Full String Equality or LLM-based Diffing</td>
+      <td>Full string equality triggers false positives on timestamp/clock changes. An LLM diff engine is slow, non-deterministic, consumes gigabytes of RAM, and drains laptop battery. SHA-256 provides instant <i>unchanged</i> validation in &lt;1ms; <code>difflib</code> isolates exact line deltas deterministically.</td>
+    </tr>
+    <tr>
+      <td><b>Triage & Alert Engine</b></td>
+      <td><b>Deterministic Regex Rules</b></td>
+      <td>Local LLM (e.g., Ollama / LLaMA-3)</td>
+      <td>Academic attendance thresholds (&lt;75% debarment) require 100% deterministic mathematical safety. An LLM can hallucinate or fail silently on edge-case courses (like 0/0 exempt courses). Deterministic rules execute in 0.2ms with zero RAM footprint.</td>
+    </tr>
+    <tr>
+      <td><b>Credential Storage</b></td>
+      <td><b>macOS Keychain (<code>keyring</code>)</b></td>
+      <td><code>.env</code> file or Hardcoded credentials</td>
+      <td>Plaintext credentials in <code>.env</code> files or code repositories create critical security vulnerabilities. macOS Keychain stores credentials in an OS-encrypted keychain database gated by login session and ACLs, accessible only to authorized local processes without exposing plaintext files in the repository.</td>
+    </tr>
+    <tr>
+      <td><b>Background Scheduling</b></td>
+      <td><b>macOS <code>launchd</code> (LaunchAgents)</b></td>
+      <td>Unix <code>cron</code> or permanent Playwright daemon</td>
+      <td>Keeping Playwright Chromium open consumes heavy memory and breaks across laptop sleep cycles. Unix <code>cron</code> on macOS skips missed jobs when the lid is closed. <code>launchd</code> wakes periodic <code>main.py</code> crawls cleanly and exits to <b>0 MB RAM</b> between runs; persistent lightweight processes stay separate (<code>cloud_bridge.py</code> measured at ~23 MB RSS on the author's Mac, plus live SwiftUI <code>AmizoneMenuBar.app</code> UI when running).</td>
+    </tr>
+    <tr>
+      <td><b>Notification Channels</b></td>
+      <td><b>Telegram HTML + Discord Webhooks</b></td>
+      <td>Apple Notes (<code>osascript</code>) or Email (SMTP)</td>
+      <td>Apple Notes scripting via AppleScript is brittle, creates duplicate notes, and cannot update in-place cleanly. Email is noisy and slow. Telegram allows in-place live dashboard updates (<code>editMessageText</code>) and mobile push notifications with zero latency.</td>
+    </tr>
+    <tr>
+      <td><b>Interactive Assistant</b></td>
+      <td><b>Telegram Long-Polling (<code>getUpdates</code>)</b></td>
+      <td>Webhook server (Flask / FastAPI)</td>
+      <td>A webhook server requires a publicly accessible IP, dynamic DNS, or tunnels (e.g., Cloudflare Tunnel / ngrok) which break on campus Wi-Fi. Telegram long-polling connects outbound over standard HTTPS, bypassing firewalls and NAT seamlessly.</td>
+    </tr>
+    <tr>
+      <td><b>Desktop Menu Bar Widget</b></td>
+      <td><b>Native SwiftUI + AppKit (<code>AmizoneMenuBar.swift</code>)</b></td>
+      <td>Electron App or SwiftBar / xbar plugin</td>
+      <td>Electron apps bundle a full Chromium runtime (~180+ MB baseline) and SwiftBar limits rich custom layouts. Compiling a single-file native Swift binary yields native AppKit tray controls, SwiftUI <code>.regularMaterial</code> glass vibrancy, circular progress rings, and interactive in-memory steppers (~126 MB RSS measured on the author's Mac for the live UI vs. zero external runtime deps).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-info">
+  <div class="callout-title">💡 Ephemeral Crawler vs. Resident Daemons Memory Model</div>
+  The heavy Playwright/Chromium scraper (<code>com.amizone.auditor.plist</code>) runs on <code>launchd</code> intervals and tears down completely to <b>0 MB idle RAM</b> between audits. Continuous responsiveness is handled separately by the lightweight <code>cloud_bridge.py</code> daemon (~23 MB RSS approximate, measured on the author's Mac via <code>ps</code>) and the optional menu bar UI (~126 MB RSS approximate).
+</div>

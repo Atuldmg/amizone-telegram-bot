@@ -1,0 +1,317 @@
+<!-- SECTION 1: COVER PAGE & SYSTEM OVERVIEW -->
+<div class="cover-page">
+  <div class="cover-header">
+    <div class="cover-badge">ENGINEERING WHITE PAPER & ARCHITECTURE MANUAL</div>
+    <h1 class="cover-title">AmizoneAuditor</h1>
+    <p class="cover-subtitle">Autonomous University Portal Scraping, Differential State Tracking, and Two-Way Interactive Copilot for macOS</p>
+  </div>
+
+  <div class="cover-meta-grid">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">System Architecture</div>
+      <div class="cover-meta-val">Autonomous Headless Daemon + 2-Way Bot</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Operating Environment</div>
+      <div class="cover-meta-val">macOS Darwin (Launchd • Keychain • SQLite WAL)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Total Documented Codebase</div>
+      <div class="cover-meta-val">14,581 App Source Lines (+1,900 Tests)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Test Verification</div>
+      <div class="cover-meta-val">55 Passing Unit Tests (Audit Core &amp; API)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Target Portal</div>
+      <div class="cover-meta-val">Amizone Student Intranet (ASP.NET WebForms)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Security Protocol</div>
+      <div class="cover-meta-val">Keychain Credentials • SYNC_SECRET Auth • No Committed Secrets</div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Author: Noah (Aryavir Singh Chauhan) • Amity University AUUP</span>
+    <span>Generated: December 11, 2026 • Production Release v3.7</span>
+  </div>
+</div>
+
+<div class="chapter-start"></div>
+
+<!-- ONE-PAGE EXECUTIVE SUMMARY -->
+<h1>Executive Summary &amp; v3.7 Release Snapshot</h1>
+<p style="margin-bottom: 0.7em;">
+  <b>What AmizoneAuditor Is:</b> An autonomous macOS + cloud copilot for Amity University's ASP.NET student portal (<code>s.amizone.net</code>). Scheduled Playwright crawls parse attendance, internal marks, timetable, exam venues, and fees into a local SQLite WAL store, compute safe skip buffers and external grade targets deterministically, push alerts to Telegram/Discord, export a shared <code>sync_snapshot.json</code>, and power three UI surfaces: a <code>460pt</code> native SwiftUI glass Mac menu bar popover, a secret-gated Chrome/Android Cloud PWA (<code>/widget</code> on Render), and a local standalone HTML digest (<code>dashboard.html</code>).
+</p>
+
+<div class="diagram-box" style="padding: 6px 8px; margin: 0.5em 0 0.7em 0;">
+  <svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, sans-serif; max-height: 76mm; width: auto;">
+    <defs>
+      <linearGradient id="sumBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+      <linearGradient id="sumSlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+      <linearGradient id="sumGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+      <linearGradient id="sumPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+      <linearGradient id="sumCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+    </defs>
+    <!-- Col 1: Triggers & Auth -->
+    <rect x="16" y="20" width="150" height="58" rx="7" fill="url(#sumSlate)"/>
+    <text x="91" y="45" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS LaunchAgent</text>
+    <text x="91" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">12AM, 6AM, 12PM, 6PM</text>
+    <rect x="16" y="96" width="150" height="58" rx="7" fill="url(#sumPurple)"/>
+    <text x="91" y="121" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Cloud Bridge</text>
+    <text x="91" y="138" fill="#ede9fe" font-size="8" text-anchor="middle">cloud_bridge.py (15s Poll)</text>
+    <rect x="16" y="172" width="150" height="58" rx="7" fill="url(#sumSlate)"/>
+    <text x="91" y="197" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS Keychain</text>
+    <text x="91" y="214" fill="#cbd5e1" font-size="8" text-anchor="middle">OS-Encrypted Portal Auth</text>
+    <path d="M 166 49 L 204 115 M 166 125 L 204 125 M 166 201 L 204 135" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+    <!-- Col 2: Crawl + DB + Analyze -->
+    <rect x="204" y="85" width="145" height="82" rx="8" fill="url(#sumBlue)"/>
+    <text x="276" y="114" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Playwright Engine</text>
+    <text x="276" y="131" fill="#dbeafe" font-size="8" text-anchor="middle">crawler.py (Modal Kill)</text>
+    <text x="276" y="146" fill="#dbeafe" font-size="8" text-anchor="middle">Sleep-Wake Guard</text>
+    <path d="M 349 126 L 382 82 M 349 126 L 382 172" stroke="#3b82f6" stroke-width="1.8" fill="none"/>
+    <rect x="382" y="34" width="148" height="82" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.8"/>
+    <text x="456" y="61" fill="#0f172a" font-size="10.5" font-weight="bold" text-anchor="middle">SQLite WAL Store</text>
+    <text x="456" y="79" fill="#64748b" font-size="8" text-anchor="middle">SHA-256 Tab Fingerprints</text>
+    <text x="456" y="95" fill="#64748b" font-size="8" text-anchor="middle">History &amp; Dedup Alerts</text>
+    <rect x="382" y="132" width="148" height="86" rx="8" fill="url(#sumSlate)"/>
+    <text x="456" y="159" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Content Analyzer</text>
+    <text x="456" y="177" fill="#cbd5e1" font-size="8" text-anchor="middle">Unified Diff Engine</text>
+    <text x="456" y="193" fill="#cbd5e1" font-size="8" text-anchor="middle">Safe Skips &amp; Grade Targets</text>
+    <!-- Export snapshot + Channels -->
+    <rect x="204" y="242" width="326" height="58" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="367" y="265" fill="#065f46" font-size="10.5" font-weight="bold" text-anchor="middle">sync_snapshot.json (Exported by Notifier)</text>
+    <text x="367" y="283" fill="#047857" font-size="8" text-anchor="middle">Local 0ms Read (Mac Popover) &amp; HTTPS Push (X-Sync-Secret → Render)</text>
+    <path d="M 456 218 L 456 242" stroke="#10b981" stroke-width="1.8" fill="none"/>
+    <!-- Col 4: Outputs -->
+    <path d="M 530 168 L 570 48 M 530 258 L 570 112 M 530 272 L 570 184 M 530 286 L 570 258" stroke="#64748b" stroke-width="1.7" fill="none"/>
+    <rect x="570" y="20" width="194" height="52" rx="7" fill="#0284c7"/>
+    <text x="667" y="42" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Telegram &amp; Discord</text>
+    <text x="667" y="57" fill="#e0f2fe" font-size="7.8" text-anchor="middle">Webhooks &amp; Pinned Briefings</text>
+    <rect x="570" y="84" width="194" height="56" rx="7" fill="url(#sumGreen)"/>
+    <text x="667" y="107" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Mac Menu Bar Popover</text>
+    <text x="667" y="123" fill="#d1fae5" font-size="7.8" text-anchor="middle">460pt Glass UI • 5 Tabs • Live Rings</text>
+    <rect x="570" y="152" width="194" height="56" rx="7" fill="#334155"/>
+    <text x="667" y="175" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Local HTML Wrapper</text>
+    <text x="667" y="191" fill="#cbd5e1" font-size="7.8" text-anchor="middle">write_dashboard_html → dashboard.html</text>
+    <rect x="570" y="220" width="194" height="80" rx="8" fill="url(#sumCyan)"/>
+    <text x="667" y="246" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Render Cloud Bot</text>
+    <text x="667" y="263" fill="#e0f2fe" font-size="8" text-anchor="middle">cloud_bot.py • /api/widget</text>
+    <text x="667" y="280" fill="#bae6fd" font-size="8" font-weight="bold" text-anchor="middle">/widget Cloud PWA (SYNC_SECRET)</text>
+  </svg>
+</div>
+
+<h2>What Changed in v3.5–v3.7 (Highlights)</h2>
+<ul style="margin-bottom: 0.4em;">
+  <li><b>Calendar, Marks Merge &amp; Alert Cards (<code>b7199a7</code>–<code>fae07a5</code>, v3.7):</b> Fixed <code>extract_courses()</code> internal marks merge from <code>My Courses</code>; cleared stubborn modal backdrops + added JS sidebar click fallback &amp; FullCalendar event extraction (<code>My Calendar</code>); deduplicated holidays with <code>E, d MMM</code> dates; added tab-badged alert cards &amp; <code>com.amizone.menubar</code> auto-start LaunchAgent.</li>
+  <li><b>Interactive Bot Upgrades (<code>94118d8</code>, v3.6):</b> Added interactive <code>/predict</code> skip buttons, Discord component navigation &amp; in-place edits, fee notes in <code>/fees</code>, notifier inline keyboards, and clean emoji-free command previews across <code>cloud_bot.py</code>, <code>telegram_bot.py</code>, and <code>notifier.py</code>.</li>
+  <li><b>Study Cockpit Redesign (<code>fb4f3d6</code>):</b> Unified 5-tab UI across Phone PWA (&lt;900px), 1240px Desktop (244px sidebar), 460pt adaptive Mac popover, and local <code>dashboard.html</code> wrapper; corrected light-theme WCAG AA contrast (<code>#526075</code>, <code>#166534</code>, <code>#92400E</code>).</li>
+  <li><b>GPU Motion Layer (Steps 1–6, <code>613501b</code>–<code>ad3d8d5</code>):</b> Ring/bar fills, in-place What-If deltas, sliding tab pill + 40ms stagger, per-digit countdown ticks + ≤1d breathing glow, sync feedback/shimmer/collapsibles, Timetable now pulse, <code>vibrate(10)</code>, and fine-pointer hover lift.</li>
+  <li><b>Mac Glass Popover (<code>71d7c3b</code> on <code>feat/glass</code>):</b> Native <code>.regularMaterial</code> outer frame with 84%/82% cards and <code>accessibilityReduceTransparency</code> fallback (contrast verified ≥4.5:1 across 6 wallpaper previews).</li>
+  <li><b>Bug Fixes &amp; Repo Hygiene:</b> Fixed off-month holiday leaks (<code>43118ff</code>), 100% yellow-buffer warnings (<code>3aa4164</code>), 2-decimal ring precision (<code>33da7c1</code>), and untracked <code>dashboard.html</code> (<code>b12793b</code>).</li>
+  <li><b>Security &amp; Verification:</b> <code>SYNC_SECRET</code> <code>403</code> enforcement on widget routes, privacy-masked docs, <b>55 passing pytest tests</b> + Chromium Playwright (<code>390px</code>/<code>1280px</code>) + Swift preview checks across <b>14,581 source lines</b>.</li>
+</ul>
+
+<div class="chapter-start"></div>
+
+<h1>Table of Contents</h1>
+<table style="margin-top: 1.5em;">
+  <thead>
+    <tr>
+      <th style="width: 15%;">Section</th>
+      <th style="width: 65%;">Title & Core Modules</th>
+      <th style="width: 20%;">Focus</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Section 1</b></td>
+      <td><b>System Overview & Architecture</b><br><small>High-level goals, data flow, SVG architecture diagram</small></td>
+      <td><span class="badge badge-blue">Architecture</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 2</b></td>
+      <td><b>How It Was Made (End-to-End Build Journey)</b><br><small>Complete Phase 1–9 evolution: Study Cockpit redesign, Motion Steps 1–6, and Glass Popover</small></td>
+      <td><span class="badge badge-purple">Lifecycle</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 3</b></td>
+      <td><b>Architectural Decisions & Trade-Off Matrix</b><br><small>Playwright vs Selenium, SQLite WAL vs Postgres, Launchd vs Cron, Native SwiftUI vs Electron</small></td>
+      <td><span class="badge badge-amber">Engineering</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 4</b></td>
+      <td><b>Problems Encountered & Edge-Case Engineering</b><br><small>4.1–4.33: Holiday filter, low-buffer badge, ring decimals, light contrast, Playwright tests &amp; deploy gaps</small></td>
+      <td><span class="badge badge-slate">Debugging</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 5</b></td>
+      <td><b>Complete Method, Class & Configuration Reference</b><br><small>Python core, Render cloud bot (/widget &amp; API), plists, and updated 460pt AmizoneMenuBar.swift</small></td>
+      <td><span class="badge badge-blue">API Specs</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 6</b></td>
+      <td><b>Deep-Dive Code Walkthrough of Critical Algorithms</b><br><small>Auth flow, diffing, safe skips math, grade targets, venue parser, What-If simulator &amp; live ticker</small></td>
+      <td><span class="badge badge-green">Code Walk</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 7</b></td>
+      <td><b>Test Suite, Security &amp; Operations Guide</b><br><small>55 pytest assertions, Playwright/Swift verification, rollback safety points &amp; portal maintenance</small></td>
+      <td><span class="badge badge-purple">Operations</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="item-divider" style="margin: 2em 0 1.5em 0;">
+
+<h1>Section 1: System Overview & Architecture</h1>
+
+<h2>1.1 Project Mission & Problem Statement</h2>
+<p>
+  <b>AmizoneAuditor</b> is an executive-grade, zero-maintenance student intranet automation copilot designed specifically for the Amity University student portal (<code>https://s.amizone.net/</code>). Built on a legacy ASP.NET WebForms architecture, the Amizone portal poses significant friction for students:
+</p>
+<ul>
+  <li><b>Aggressive Session Timeouts:</b> Sessions expire rapidly, forcing frequent manual credential entry.</li>
+  <li><b>Obstructive Pop-ups & Modal Blocks:</b> Unskippable feedback forms, event notices, and surveys frequently prevent tab navigation.</li>
+  <li><b>Critical Academic Deadlines:</b> Attendance drops below 75% trigger debarment from end-semester examinations; internal assessment marks and exam seating arrangements are published asynchronously without push notifications.</li>
+</ul>
+<p>
+  AmizoneAuditor eliminates these manual checks completely. Running as an invisible, self-healing background LaunchAgent on macOS, it audits the portal at scheduled intervals, performs differential snapshot tracking in an atomic SQLite WAL database, computes safe attendance skip buffers, calculates external exam target scores, and delivers formatted notifications to Telegram, Discord, and a self-contained live HTML dashboard.
+</p>
+
+<h2>1.2 High-Level Architecture & Data Flow</h2>
+<p>
+  The system follows an entirely decoupled, modular pipeline. The diagram below illustrates the exact end-to-end data flow from triggering to notification dispatch:
+</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, sans-serif;">
+    <defs>
+      <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+      <linearGradient id="slateGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+      <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+      <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+      <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+      <filter id="shadow" x1="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.1"/></filter>
+    </defs>
+
+    <!-- Column 1: Triggers & Bridge -->
+    <rect x="16" y="20" width="150" height="58" rx="8" fill="url(#slateGrad)" filter="url(#shadow)"/>
+    <text x="91" y="45" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS LaunchAgent</text>
+    <text x="91" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">4 Intervals (12AM/6AM/12PM/6PM)</text>
+
+    <rect x="16" y="96" width="150" height="58" rx="8" fill="url(#purpleGrad)" filter="url(#shadow)"/>
+    <text x="91" y="121" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Cloud Bridge</text>
+    <text x="91" y="138" fill="#ede9fe" font-size="8" text-anchor="middle">cloud_bridge.py (15s Heartbeat)</text>
+
+    <rect x="16" y="172" width="150" height="58" rx="8" fill="url(#slateGrad)" filter="url(#shadow)"/>
+    <text x="91" y="197" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS Keychain</text>
+    <text x="91" y="214" fill="#cbd5e1" font-size="8" text-anchor="middle">OS-Encrypted Portal Auth</text>
+
+    <!-- Connectors Col 1 -> Col 2 -->
+    <path d="M 166 49 L 204 115 M 166 125 L 204 125 M 166 201 L 204 135" stroke="#94a3b8" stroke-width="2" fill="none"/>
+
+    <!-- Column 2: Ingestion -->
+    <rect x="204" y="85" width="145" height="82" rx="8" fill="url(#blueGrad)" filter="url(#shadow)"/>
+    <text x="276" y="114" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle">Playwright Engine</text>
+    <text x="276" y="132" fill="#bfdbfe" font-size="8.5" text-anchor="middle">Headless Chromium (crawler.py)</text>
+    <text x="276" y="148" fill="#bfdbfe" font-size="8" text-anchor="middle">Auto Dialog Kill • Debounce Guard</text>
+
+    <!-- Connector Col 2 -> Col 3 -->
+    <path d="M 349 126 L 382 82 M 349 126 L 382 172" stroke="#3b82f6" stroke-width="2" fill="none"/>
+
+    <!-- Column 3: Storage & Analyzer -->
+    <rect x="382" y="34" width="148" height="82" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+    <text x="456" y="61" fill="#0f172a" font-size="10.5" font-weight="bold" text-anchor="middle">SQLite WAL Database</text>
+    <text x="456" y="79" fill="#64748b" font-size="8" text-anchor="middle">SHA-256 Tab Hashes</text>
+    <text x="456" y="95" fill="#64748b" font-size="8" text-anchor="middle">Course History &amp; Seen Alerts</text>
+
+    <rect x="382" y="132" width="148" height="86" rx="8" fill="url(#slateGrad)" filter="url(#shadow)"/>
+    <text x="456" y="159" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Content Analyzer</text>
+    <text x="456" y="177" fill="#cbd5e1" font-size="8" text-anchor="middle">Unified Diff Engine</text>
+    <text x="456" y="193" fill="#cbd5e1" font-size="8" text-anchor="middle">Safe Skips &amp; Grade Targets</text>
+
+    <!-- Shared Sync Snapshot Bus -->
+    <rect x="204" y="242" width="326" height="58" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+    <text x="367" y="265" fill="#065f46" font-size="10.5" font-weight="bold" text-anchor="middle">sync_snapshot.json (Exported by Notifier)</text>
+    <text x="367" y="283" fill="#047857" font-size="8" text-anchor="middle">Local 0ms Mac Read + Authenticated HTTPS Sync (X-Sync-Secret ↔ Render)</text>
+    <path d="M 456 218 L 456 242" stroke="#10b981" stroke-width="2" fill="none"/>
+
+    <!-- Connectors to Channels & UI Surfaces -->
+    <path d="M 530 168 L 570 48 M 530 258 L 570 112 M 530 272 L 570 184 M 530 286 L 570 258" stroke="#64748b" stroke-width="1.8" fill="none"/>
+
+    <!-- Column 4: Channels & Cockpit UIs -->
+    <rect x="570" y="20" width="194" height="52" rx="7" fill="#0284c7" filter="url(#shadow)"/>
+    <text x="667" y="42" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Telegram &amp; Discord</text>
+    <text x="667" y="57" fill="#e0f2fe" font-size="7.8" text-anchor="middle">Pinned Dashboard &amp; Webhook Embeds</text>
+
+    <rect x="570" y="84" width="194" height="56" rx="7" fill="url(#greenGrad)" filter="url(#shadow)"/>
+    <text x="667" y="107" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Mac Menu Bar Widget</text>
+    <text x="667" y="123" fill="#d1fae5" font-size="7.8" text-anchor="middle">AmizoneMenuBar.app • 460pt Glass Popover</text>
+
+    <rect x="570" y="152" width="194" height="56" rx="7" fill="#334155" filter="url(#shadow)"/>
+    <text x="667" y="175" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Local Dashboard Wrapper</text>
+    <text x="667" y="191" fill="#cbd5e1" font-size="7.8" text-anchor="middle">write_dashboard_html → dashboard.html</text>
+
+    <rect x="570" y="220" width="194" height="80" rx="8" fill="url(#cyanGrad)" filter="url(#shadow)"/>
+    <text x="667" y="246" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Render Cloud Bot (cloud_bot.py)</text>
+    <text x="667" y="263" fill="#e0f2fe" font-size="8" text-anchor="middle">/api/widget JSON (KWGT &amp; PWA)</text>
+    <text x="667" y="280" fill="#bae6fd" font-size="8" font-weight="bold" text-anchor="middle">/widget Cloud PWA (SYNC_SECRET Gate)</text>
+  </svg>
+</div>
+
+<h2>1.3 Core Functional Modules</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 20%;">Module</th>
+      <th style="width: 24%;">File Path</th>
+      <th style="width: 56%;">Primary Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Crawler</b></td>
+      <td><code>crawler.py</code></td>
+      <td>Headless Chromium automation, session management, modal pop-up auto-dismissal, dynamic DOM extraction, and anti-detection headers.</td>
+    </tr>
+    <tr>
+      <td><b>Analyzer</b></td>
+      <td><code>analyzer.py</code></td>
+      <td>HTML text sanitization, SHA-256 fingerprinting, noise-filtered unified diffing, grade target calculators, exam room seating regex, and attendance rule evaluation.</td>
+    </tr>
+    <tr>
+      <td><b>Database</b></td>
+      <td><code>db.py</code></td>
+      <td>SQLite persistence layer operating in WAL mode with retry backoff. Manages baseline tab fingerprints, alert deduplication tables, course history, and bot state.</td>
+    </tr>
+    <tr>
+      <td><b>Notifier &amp; Local Wrapper</b></td>
+      <td><code>notifier.py</code><br><small>(1,719 lines)</small></td>
+      <td>Multi-channel briefing dispatcher (Telegram HTML + inline buttons, Discord Markdown, <code>sync_snapshot.json</code> exports) plus <code>write_dashboard_html</code> (L536) wrapping <code>dashboard.html</code> in adaptive Study Cockpit tokens.</td>
+    </tr>
+    <tr>
+      <td><b>Assistant Bot</b></td>
+      <td><code>telegram_bot.py</code><br><small>(1,104 lines)</small></td>
+      <td>Interactive local daemon listening on Telegram Bot API via long-polling. Handles instant DB queries, interactive <code>/predict</code> skip buttons, and async crawls.</td>
+    </tr>
+    <tr>
+      <td><b>Cloud Bot, Bridge &amp; PWA</b></td>
+      <td><code>cloud_bot.py</code> (4,874)<br><code>cloud_bridge.py</code> (391)</td>
+      <td>24/7 Render FastAPI server (Telegram webhooks, Discord slash commands &amp; component buttons, interactive <code>/predict</code>, <code>/api/widget</code>) plus the Cloud PWA (<code>/widget</code> in <code>cloud_bot.py</code>: phone bottom nav &lt;900px, desktop 244px sidebar ≥900px), synced via an outbound 15s heartbeat bridge.</td>
+    </tr>
+    <tr>
+      <td><b>Menu Bar Widget</b></td>
+      <td><code>menu_bar/AmizoneMenuBar.swift</code><br><small>(3,894 lines)</small></td>
+      <td>Native macOS SwiftUI + AppKit companion app (460pt translucent glass popover) displaying circular attendance rings, live exam countdowns, What-If steppers, and 5 tabs: <b>Overview, Timetable, Marks, Exams, Fees</b>.</td>
+    </tr>
+    <tr>
+      <td><b>Orchestrator &amp; Suite</b></td>
+      <td><code>main.py</code> (484) • <code>setup_credentials.py</code> (174)<br><code>tests/test_auditor.py</code> (1,900)</td>
+      <td>CLI entrypoint (<code>ProcessLock</code>, debounce guard, Keychain auth, <code>--home-only</code>/full audits), credential setup CLI, and 55 pytest tests (with <code>crawler.py</code> 838, <code>analyzer.py</code> 820, <code>db.py</code> 283 = 14,581 app source lines + 1,900 test lines).</td>
+    </tr>
+  </tbody>
+</table>

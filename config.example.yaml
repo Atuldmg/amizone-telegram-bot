@@ -1,0 +1,72 @@
+# AmizoneAuditor Configuration Template
+portal:
+  url: "https://s.amizone.net/"
+  login_timeout_ms: 30000
+  tab_timeout_ms: 25000
+  page_settle_wait_ms: 2500
+
+rules:
+  attendance_threshold: 78.0
+  green_threshold: 85.0
+  urgent_keywords:
+    - "exam"
+    - "admit card"
+    - "date sheet"
+    - "result"
+    - "due"
+    - "pending"
+    - "cancelled"
+    - "rescheduled"
+    - "overdue"
+    - "late fee"
+    - "back paper"
+
+  priority_tabs:
+    - "Home"
+    - "My Courses"
+    - "My Faculty"
+    - "My Calendar"
+    - "Examination Result"
+    - "Exam Schedule"
+    - "Admit Card"
+    - "Time Table"
+    - "Fee Details"
+  focus_priority_tabs_only: true
+
+storage:
+  db_path: "amizone_tabs.db"
+
+health_check:
+  enabled: true
+  probe_timeout_seconds: 8
+  retry_delay_minutes: 30
+  max_retries: 1
+
+notifications:
+  enabled: true
+  sound: "Glass"
+  show_student_id: false
+  edit_in_place_dashboard: true
+  telegram:
+    enabled: true
+    bot_token: "YOUR_TELEGRAM_BOT_TOKEN_HERE"
+    chat_id: "YOUR_TELEGRAM_CHAT_ID_HERE"
+  discord:
+    enabled: false
+    webhook_url: ""
+    status_webhook_url: ""
+    ping_everyone: false
+
+course_aliases:
+  CSIT247: "Java"
+  CSIT248: "WebTech"
+  MATH125: "CompMath"
+  JPAN122: "Japanese"
+  ECON327: "HealthEc"
+  BS211: "SelfRel"
+  SW102: "Outreach"
+
+cloud_sync:
+  enabled: false
+  url: "https://your-render-service.onrender.com/sync-snapshot"
+  secret: "YOUR_SYNC_SECRET_HERE"

@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AmizoneAuditor Complete Technical Manual</title>
+  <style>
+/* AmizoneAuditor Complete Technical Manual — Print Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@page {
+  size: A4;
+  margin: 13mm 11mm 13mm 11mm;
+  @top-left {
+    content: "AmizoneAuditor Technical Manual";
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    font-weight: 500;
+  }
+  @top-right {
+    content: "v3.9 Typed Change Events, Global Scroll & Timetable Fix";
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    font-weight: 500;
+  }
+  @bottom-right {
+    content: "Page " counter(page);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    font-weight: 600;
+  }
+  @bottom-left {
+    content: "Confidential • Internal Engineering Reference";
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 7pt;
+    color: #94a3b8;
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: normal; }
+  @top-right { content: normal; }
+  @bottom-left { content: normal; }
+  @bottom-right { content: normal; }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.4;
+  color: #1e293b;
+  background: #ffffff;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+
+/* Major Section Page Breaks */
+.chapter-start {
+  page-break-before: always;
+  break-before: page;
+}
+
+.avoid-break {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #0f172a;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 16pt;
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 3px;
+  color: #0f172a;
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+
+h2 {
+  font-size: 11.5pt;
+  color: #1e3a8a;
+  border-left: 3px solid #3b82f6;
+  padding-left: 7px;
+  margin-top: 1.1em;
+  margin-bottom: 0.35em;
+}
+
+h3 {
+  font-size: 9.5pt;
+  color: #334155;
+  margin-top: 0.8em;
+  margin-bottom: 0.25em;
+}
+
+h4 {
+  font-size: 8.5pt;
+  color: #475569;
+  font-weight: 600;
+  margin-top: 0.5em;
+  margin-bottom: 0.2em;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+  text-align: left;
+}
+
+ul, ol {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+  padding-left: 1.2em;
+}
+
+li {
+  margin-bottom: 0.15em;
+}
+
+/* Code and Monospace */
+code, pre, kbd {
+  font-family: 'Fira Code', Menlo, Monaco, Consolas, monospace;
+}
+
+code {
+  font-size: 7.5pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 3.5px;
+  border-radius: 3px;
+  border: 1px solid #e2e8f0;
+}
+
+pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 7pt;
+  line-height: 1.32;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  border: 1px solid #1e293b;
+  margin: 0.4em 0;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+}
+
+/* Tables — Allow multi-page flow while keeping rows intact */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6em 0;
+  font-size: 7.5pt;
+  page-break-inside: auto;
+  break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.32;
+}
+
+th {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 600;
+  border-bottom: 2px solid #94a3b8;
+  font-size: 7.5pt;
+}
+
+tr:nth-child(even) td {
+  background: #fbfcfe;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 3px solid #3b82f6;
+  background: #f0fdf4;
+  padding: 6px 10px;
+  border-radius: 0 4px 4px 0;
+  margin: 0.5em 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  font-size: 8pt;
+  line-height: 1.35;
+}
+
+.callout-info {
+  border-left-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.callout-warning {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.callout-danger {
+  border-left-color: #ef4444;
+  background: #fef2f2;
+}
+
+.callout-success {
+  border-left-color: #10b981;
+  background: #ecfdf5;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 8pt;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 6.5pt;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+.badge-slate { background: #f1f5f9; color: #334155; }
+
+/* Cover Page — Exactly fits 1 A4 page with 0 bleed or spill */
+.cover-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 265mm;
+  max-height: 271mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30mm 18mm 18mm 18mm;
+  background: linear-gradient(135deg, #090d16 0%, #0f172a 60%, #1e293b 100%);
+  color: #ffffff;
+  page-break-after: always;
+  break-after: page;
+}
+
+.cover-header {
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 12px;
+}
+
+.cover-badge {
+  display: inline-block;
+  background: #1e3a8a;
+  color: #60a5fa;
+  font-size: 7.5pt;
+  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  border: 1px solid #2563eb;
+}
+
+.cover-title {
+  font-size: 26pt;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px 0;
+  color: #ffffff;
+}
+
+.cover-subtitle {
+  font-size: 10.5pt;
+  color: #94a3b8;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.cover-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 20mm 0 10mm 0;
+}
+
+.cover-meta-item {
+  font-size: 8pt;
+}
+
+.cover-meta-label {
+  color: #64748b;
+  text-transform: uppercase;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 1px;
+}
+
+.cover-meta-val {
+  color: #f1f5f9;
+  font-weight: 600;
+  font-size: 8pt;
+}
+
+.cover-footer {
+  font-size: 7.5pt;
+  color: #64748b;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Architecture diagrams */
+.diagram-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 8px 10px;
+  margin: 0.6em 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  text-align: center;
+}
+
+.diagram-box svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Code walkthrough table */
+.code-walk-table {
+  margin: 0.4em 0;
+}
+
+.code-walk-table th {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+  font-size: 7pt;
+  padding: 3.5px 5px;
+}
+
+.code-walk-table td.col-line {
+  width: 40px;
+  text-align: center;
+  font-family: 'Fira Code', monospace;
+  font-size: 7pt;
+  font-weight: 600;
+  color: #64748b;
+  background: #f8fafc;
+  white-space: nowrap;
+  padding: 3.5px 4px;
+}
+
+.code-walk-table td.col-code {
+  width: 46%;
+  font-family: 'Fira Code', monospace;
+  font-size: 6.5pt;
+  line-height: 1.25;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 3.5px 5px;
+}
+
+.code-walk-table td.col-expl {
+  font-size: 7pt;
+  line-height: 1.3;
+  color: #334155;
+  padding: 3.5px 5px;
+}
+
+/* Subtle horizontal divider between adjacent items */
+.item-divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1em 0;
+}
+
+  </style>
+</head>
+<body>
+<!-- START: 01_overview.html -->
+<!-- SECTION 1: COVER PAGE & SYSTEM OVERVIEW -->
+<div class="cover-page">
+  <div class="cover-header">
+    <div class="cover-badge">ENGINEERING WHITE PAPER & ARCHITECTURE MANUAL</div>
+    <h1 class="cover-title">AmizoneAuditor</h1>
+    <p class="cover-subtitle">Autonomous University Portal Scraping, Differential State Tracking, and Two-Way Interactive Copilot for macOS</p>
+  </div>
+
+  <div class="cover-meta-grid">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">System Architecture</div>
+      <div class="cover-meta-val">Autonomous Headless Daemon + 2-Way Bot</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Operating Environment</div>
+      <div class="cover-meta-val">macOS Darwin (Launchd • Keychain • SQLite WAL)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Total Documented Codebase</div>
+      <div class="cover-meta-val">18,402 App Source Lines (+3,372 Tests)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Test Verification</div>
+      <div class="cover-meta-val">100 Passing Unit Tests (Audit Core, API &amp; UI Logic)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Target Portal</div>
+      <div class="cover-meta-val">Amizone Student Intranet (ASP.NET WebForms)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Security Protocol</div>
+      <div class="cover-meta-val">Keychain Credentials • SYNC_SECRET Auth • No Committed Secrets</div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Author: Noah (Aryavir Singh Chauhan) • Amity University AUUP</span>
+    <span>Generated: December 20, 2026 • Production Release v3.9</span>
+  </div>
+</div>
+
+<div class="chapter-start"></div>
+
+<!-- ONE-PAGE EXECUTIVE SUMMARY -->
+<h1>Executive Summary &amp; v3.9 Release Snapshot</h1>
+<p style="margin-bottom: 0.7em;">
+  <b>What AmizoneAuditor Is:</b> An autonomous macOS + cloud copilot for Amity University's ASP.NET student portal (<code>s.amizone.net</code>). Scheduled Playwright crawls parse attendance, internal marks, timetable, exam venues, and fees into a local SQLite WAL store, compute safe skip buffers and external grade targets deterministically, push alerts to Telegram/Discord, export a shared <code>sync_snapshot.json</code>, and power three UI surfaces: a <code>460pt</code> native SwiftUI glass Mac menu bar popover, a secret-gated Chrome/Android Cloud PWA (<code>/widget</code> on Render), and a local standalone HTML digest (<code>dashboard.html</code>).
+</p>
+
+<div class="diagram-box" style="padding: 6px 8px; margin: 0.5em 0 0.7em 0;">
+  <svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, sans-serif; max-height: 76mm; width: auto;">
+    <defs>
+      <linearGradient id="sumBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+      <linearGradient id="sumSlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+      <linearGradient id="sumGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+      <linearGradient id="sumPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+      <linearGradient id="sumCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+    </defs>
+    <!-- Col 1: Triggers & Auth -->
+    <rect x="16" y="20" width="150" height="58" rx="7" fill="url(#sumSlate)"/>
+    <text x="91" y="45" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS LaunchAgent</text>
+    <text x="91" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">12AM, 6AM, 12PM, 6PM</text>
+    <rect x="16" y="96" width="150" height="58" rx="7" fill="url(#sumPurple)"/>
+    <text x="91" y="121" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Cloud Bridge</text>
+    <text x="91" y="138" fill="#ede9fe" font-size="8" text-anchor="middle">cloud_bridge.py (15s Poll)</text>
+    <rect x="16" y="172" width="150" height="58" rx="7" fill="url(#sumSlate)"/>
+    <text x="91" y="197" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS Keychain</text>
+    <text x="91" y="214" fill="#cbd5e1" font-size="8" text-anchor="middle">OS-Encrypted Portal Auth</text>
+    <path d="M 166 49 L 204 115 M 166 125 L 204 125 M 166 201 L 204 135" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+    <!-- Col 2: Crawl + DB + Analyze -->
+    <rect x="204" y="85" width="145" height="82" rx="8" fill="url(#sumBlue)"/>
+    <text x="276" y="114" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Playwright Engine</text>
+    <text x="276" y="131" fill="#dbeafe" font-size="8" text-anchor="middle">crawler.py (Modal Kill)</text>
+    <text x="276" y="146" fill="#dbeafe" font-size="8" text-anchor="middle">Sleep-Wake Guard</text>
+    <path d="M 349 126 L 382 82 M 349 126 L 382 172" stroke="#3b82f6" stroke-width="1.8" fill="none"/>
+    <rect x="382" y="34" width="148" height="82" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.8"/>
+    <text x="456" y="61" fill="#0f172a" font-size="10.5" font-weight="bold" text-anchor="middle">SQLite WAL Store</text>
+    <text x="456" y="79" fill="#64748b" font-size="8" text-anchor="middle">SHA-256 Tab Fingerprints</text>
+    <text x="456" y="95" fill="#64748b" font-size="8" text-anchor="middle">History &amp; Dedup Alerts</text>
+    <rect x="382" y="132" width="148" height="86" rx="8" fill="url(#sumSlate)"/>
+    <text x="456" y="159" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Content Analyzer</text>
+    <text x="456" y="177" fill="#cbd5e1" font-size="8" text-anchor="middle">Unified Diff Engine</text>
+    <text x="456" y="193" fill="#cbd5e1" font-size="8" text-anchor="middle">Safe Skips &amp; Grade Targets</text>
+    <!-- Export snapshot + Channels -->
+    <rect x="204" y="242" width="326" height="58" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="367" y="265" fill="#065f46" font-size="10.5" font-weight="bold" text-anchor="middle">sync_snapshot.json (Exported by Notifier)</text>
+    <text x="367" y="283" fill="#047857" font-size="8" text-anchor="middle">Local 0ms Read (Mac Popover) &amp; HTTPS Push (X-Sync-Secret → Render)</text>
+    <path d="M 456 218 L 456 242" stroke="#10b981" stroke-width="1.8" fill="none"/>
+    <!-- Col 4: Outputs -->
+    <path d="M 530 168 L 570 48 M 530 258 L 570 112 M 530 272 L 570 184 M 530 286 L 570 258" stroke="#64748b" stroke-width="1.7" fill="none"/>
+    <rect x="570" y="20" width="194" height="52" rx="7" fill="#0284c7"/>
+    <text x="667" y="42" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Telegram &amp; Discord</text>
+    <text x="667" y="57" fill="#e0f2fe" font-size="7.8" text-anchor="middle">Webhooks &amp; Pinned Briefings</text>
+    <rect x="570" y="84" width="194" height="56" rx="7" fill="url(#sumGreen)"/>
+    <text x="667" y="107" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Mac Menu Bar Popover</text>
+    <text x="667" y="123" fill="#d1fae5" font-size="7.8" text-anchor="middle">460pt Glass UI • 5 Tabs • Live Rings</text>
+    <rect x="570" y="152" width="194" height="56" rx="7" fill="#334155"/>
+    <text x="667" y="175" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Local HTML Wrapper</text>
+    <text x="667" y="191" fill="#cbd5e1" font-size="7.8" text-anchor="middle">write_dashboard_html → dashboard.html</text>
+    <rect x="570" y="220" width="194" height="80" rx="8" fill="url(#sumCyan)"/>
+    <text x="667" y="246" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Render Cloud Bot</text>
+    <text x="667" y="263" fill="#e0f2fe" font-size="8" text-anchor="middle">cloud_bot.py • /api/widget</text>
+    <text x="667" y="280" fill="#bae6fd" font-size="8" font-weight="bold" text-anchor="middle">/widget Cloud PWA (SYNC_SECRET)</text>
+  </svg>
+</div>
+
+<h2>What Changed in v3.5–v3.9 (Highlights)</h2>
+<ul style="margin-bottom: 0.4em;">
+  <li><b>Calendar, Marks Merge &amp; Alert Cards (<code>b7199a7</code>–<code>fae07a5</code>, v3.7):</b> Fixed <code>extract_courses()</code> internal marks merge from <code>My Courses</code>; cleared stubborn modal backdrops + added JS sidebar click fallback &amp; FullCalendar event extraction (<code>My Calendar</code>); deduplicated holidays with <code>E, d MMM</code> dates; added tab-badged alert cards &amp; <code>com.amizone.menubar</code> auto-start LaunchAgent.</li>
+  <li><b>Interactive Bot Upgrades (<code>94118d8</code>, v3.6):</b> Added interactive <code>/predict</code> skip buttons, Discord component navigation &amp; in-place edits, fee notes in <code>/fees</code>, notifier inline keyboards, and clean emoji-free command previews across <code>cloud_bot.py</code>, <code>telegram_bot.py</code>, and <code>notifier.py</code>.</li>
+  <li><b>Study Cockpit Redesign (<code>fb4f3d6</code>):</b> Unified 5-tab UI across Phone PWA (&lt;900px), 1240px Desktop (244px sidebar), 460pt adaptive Mac popover, and local <code>dashboard.html</code> wrapper; corrected light-theme WCAG AA contrast (<code>#526075</code>, <code>#166534</code>, <code>#92400E</code>).</li>
+  <li><b>GPU Motion Layer (Steps 1–6, <code>613501b</code>–<code>ad3d8d5</code>):</b> Ring/bar fills, in-place What-If deltas, sliding tab pill + 40ms stagger, per-digit countdown ticks + ≤1d breathing glow, sync feedback/shimmer/collapsibles, Timetable now pulse, <code>vibrate(10)</code>, and fine-pointer hover lift.</li>
+  <li><b>Mac Glass Popover (<code>71d7c3b</code> on <code>feat/glass</code>):</b> Native <code>.regularMaterial</code> outer frame with 84%/82% cards and <code>accessibilityReduceTransparency</code> fallback (contrast verified ≥4.5:1 across 6 wallpaper previews).</li>
+  <li><b>Bug Fixes &amp; Repo Hygiene:</b> Fixed off-month holiday leaks (<code>43118ff</code>), 100% yellow-buffer warnings (<code>3aa4164</code>), 2-decimal ring precision (<code>33da7c1</code>), and untracked <code>dashboard.html</code> (<code>b12793b</code>).</li>
+  <li><b>Typed Change Events, Debloat &amp; Bridge Hardening (<code>cf2bb95</code>, <code>bc250d6</code>, v3.9):</b> Classified changes into <code>attention</code>/<code>info</code>/<code>minor</code> (only <code>attention</code> pushes alerts); fixed <code>0/0→1/1</code> tracking in <code>extract_deltas()</code>; disabled local <code>com.amizone.bot</code> poller to eliminate Telegram <code>409 Conflict</code> spam; throttled <code>cloud_bridge.py</code> idle heartbeats; cleaned caches &amp; compacted <code>.git</code> (<code>21.31 MiB → 7.98 MiB</code>).</li>
+  <li><b>Mac Full Titles, Global Scroll &amp; Empty-Day Crawler Fix (v3.9):</b> Removed 2-word chopping of unaliased course names with multi-line wrapping and compact status-bar codes; added capped vertical <code>ScrollView</code> (<code>min(78% screen, 660pt)</code>) across all popover tabs; fixed <code>_extract_timetable()</code> so empty Sundays/holidays never inherit tomorrow’s classes after <code>next_btn</code> clicks.</li>
+  <li><b>Security &amp; Verification:</b> <code>SYNC_SECRET</code> <code>403</code> enforcement on widget routes, privacy-masked docs, <b>100 passing pytest tests</b> + Chromium Playwright (<code>390px</code>/<code>1280px</code>) + Swift preview checks across <b>18,402 source lines</b> (+3,372 test lines).</li>
+</ul>
+
+<div class="chapter-start"></div>
+
+<h1>Table of Contents</h1>
+<table style="margin-top: 1.5em;">
+  <thead>
+    <tr>
+      <th style="width: 15%;">Section</th>
+      <th style="width: 65%;">Title & Core Modules</th>
+      <th style="width: 20%;">Focus</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Section 1</b></td>
+      <td><b>System Overview & Architecture</b><br><small>High-level goals, data flow, SVG architecture diagram</small></td>
+      <td><span class="badge badge-blue">Architecture</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 2</b></td>
+      <td><b>How It Was Made (End-to-End Build Journey)</b><br><small>Complete Phase 1–9 evolution: Study Cockpit redesign, Motion Steps 1–6, and Glass Popover</small></td>
+      <td><span class="badge badge-purple">Lifecycle</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 3</b></td>
+      <td><b>Architectural Decisions & Trade-Off Matrix</b><br><small>Playwright vs Selenium, SQLite WAL vs Postgres, Launchd vs Cron, Native SwiftUI vs Electron</small></td>
+      <td><span class="badge badge-amber">Engineering</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 4</b></td>
+      <td><b>Problems Encountered & Edge-Case Engineering</b><br><small>4.1–4.33: Holiday filter, low-buffer badge, ring decimals, light contrast, Playwright tests &amp; deploy gaps</small></td>
+      <td><span class="badge badge-slate">Debugging</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 5</b></td>
+      <td><b>Complete Method, Class & Configuration Reference</b><br><small>Python core, Render cloud bot (/widget &amp; API), plists, and updated 460pt AmizoneMenuBar.swift</small></td>
+      <td><span class="badge badge-blue">API Specs</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 6</b></td>
+      <td><b>Deep-Dive Code Walkthrough of Critical Algorithms</b><br><small>Auth flow, diffing, safe skips math, grade targets, venue parser, What-If simulator &amp; live ticker</small></td>
+      <td><span class="badge badge-green">Code Walk</span></td>
+    </tr>
+    <tr>
+      <td><b>Section 7</b></td>
+      <td><b>Test Suite, Security &amp; Operations Guide</b><br><small>100 pytest assertions, Playwright/Swift verification, rollback safety points &amp; portal maintenance</small></td>
+      <td><span class="badge badge-purple">Operations</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="item-divider" style="margin: 2em 0 1.5em 0;">
+
+<h1>Section 1: System Overview & Architecture</h1>
+
+<h2>1.1 Project Mission & Problem Statement</h2>
+<p>
+  <b>AmizoneAuditor</b> is an executive-grade, zero-maintenance student intranet automation copilot designed specifically for the Amity University student portal (<code>https://s.amizone.net/</code>). Built on a legacy ASP.NET WebForms architecture, the Amizone portal poses significant friction for students:
+</p>
+<ul>
+<li><b>Unified Schedule Clock, Grouped Timetable &amp; Cloud PWA (<code>3064a9b</code> – <code>813d4f8</code>, v3.8):</b> Normalized flat timetable lines into one card per class via <code>group_schedule_items()</code>; suppressed midnight rollover false alerts; added single-source-of-truth <code>ScheduleClock</code> (<code>NOW</code>/<code>NEXT</code>/<code>Done</code>, sticky headers, <code>Jump to now</code>, <code>-selftest-clock</code>) in <code>AmizoneMenuBar.swift</code> and live 1s <code>Asia/Kolkata</code> ticking + <code>visibilitychange</code> sync in <code>cloud_bot.py</code> (KWGT keys preserved).</li>
+
+  <li><b>Aggressive Session Timeouts:</b> Sessions expire rapidly, forcing frequent manual credential entry.</li>
+  <li><b>Obstructive Pop-ups & Modal Blocks:</b> Unskippable feedback forms, event notices, and surveys frequently prevent tab navigation.</li>
+  <li><b>Critical Academic Deadlines:</b> Attendance drops below 75% trigger debarment from end-semester examinations; internal assessment marks and exam seating arrangements are published asynchronously without push notifications.</li>
+</ul>
+<p>
+  AmizoneAuditor eliminates these manual checks completely. Running as an invisible, self-healing background LaunchAgent on macOS, it audits the portal at scheduled intervals, performs differential snapshot tracking in an atomic SQLite WAL database, computes safe attendance skip buffers, calculates external exam target scores, and delivers formatted notifications to Telegram, Discord, and a self-contained live HTML dashboard.
+</p>
+
+<h2>1.2 High-Level Architecture & Data Flow</h2>
+<p>
+  The system follows an entirely decoupled, modular pipeline. The diagram below illustrates the exact end-to-end data flow from triggering to notification dispatch:
+</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, sans-serif;">
+    <defs>
+      <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+      <linearGradient id="slateGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+      <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+      <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+      <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+      <filter id="shadow" x1="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.1"/></filter>
+    </defs>
+
+    <!-- Column 1: Triggers & Bridge -->
+    <rect x="16" y="20" width="150" height="58" rx="8" fill="url(#slateGrad)" filter="url(#shadow)"/>
+    <text x="91" y="45" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS LaunchAgent</text>
+    <text x="91" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">4 Intervals (12AM/6AM/12PM/6PM)</text>
+
+    <rect x="16" y="96" width="150" height="58" rx="8" fill="url(#purpleGrad)" filter="url(#shadow)"/>
+    <text x="91" y="121" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Cloud Bridge</text>
+    <text x="91" y="138" fill="#ede9fe" font-size="8" text-anchor="middle">cloud_bridge.py (15s Heartbeat)</text>
+
+    <rect x="16" y="172" width="150" height="58" rx="8" fill="url(#slateGrad)" filter="url(#shadow)"/>
+    <text x="91" y="197" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">macOS Keychain</text>
+    <text x="91" y="214" fill="#cbd5e1" font-size="8" text-anchor="middle">OS-Encrypted Portal Auth</text>
+
+    <!-- Connectors Col 1 -> Col 2 -->
+    <path d="M 166 49 L 204 115 M 166 125 L 204 125 M 166 201 L 204 135" stroke="#94a3b8" stroke-width="2" fill="none"/>
+
+    <!-- Column 2: Ingestion -->
+    <rect x="204" y="85" width="145" height="82" rx="8" fill="url(#blueGrad)" filter="url(#shadow)"/>
+    <text x="276" y="114" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle">Playwright Engine</text>
+    <text x="276" y="132" fill="#bfdbfe" font-size="8.5" text-anchor="middle">Headless Chromium (crawler.py)</text>
+    <text x="276" y="148" fill="#bfdbfe" font-size="8" text-anchor="middle">Auto Dialog Kill • Debounce Guard</text>
+
+    <!-- Connector Col 2 -> Col 3 -->
+    <path d="M 349 126 L 382 82 M 349 126 L 382 172" stroke="#3b82f6" stroke-width="2" fill="none"/>
+
+    <!-- Column 3: Storage & Analyzer -->
+    <rect x="382" y="34" width="148" height="82" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+    <text x="456" y="61" fill="#0f172a" font-size="10.5" font-weight="bold" text-anchor="middle">SQLite WAL Database</text>
+    <text x="456" y="79" fill="#64748b" font-size="8" text-anchor="middle">SHA-256 Tab Hashes</text>
+    <text x="456" y="95" fill="#64748b" font-size="8" text-anchor="middle">Course History &amp; Seen Alerts</text>
+
+    <rect x="382" y="132" width="148" height="86" rx="8" fill="url(#slateGrad)" filter="url(#shadow)"/>
+    <text x="456" y="159" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Content Analyzer</text>
+    <text x="456" y="177" fill="#cbd5e1" font-size="8" text-anchor="middle">Unified Diff Engine</text>
+    <text x="456" y="193" fill="#cbd5e1" font-size="8" text-anchor="middle">Safe Skips &amp; Grade Targets</text>
+
+    <!-- Shared Sync Snapshot Bus -->
+    <rect x="204" y="242" width="326" height="58" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+    <text x="367" y="265" fill="#065f46" font-size="10.5" font-weight="bold" text-anchor="middle">sync_snapshot.json (Exported by Notifier)</text>
+    <text x="367" y="283" fill="#047857" font-size="8" text-anchor="middle">Local 0ms Mac Read + Authenticated HTTPS Sync (X-Sync-Secret ↔ Render)</text>
+    <path d="M 456 218 L 456 242" stroke="#10b981" stroke-width="2" fill="none"/>
+
+    <!-- Connectors to Channels & UI Surfaces -->
+    <path d="M 530 168 L 570 48 M 530 258 L 570 112 M 530 272 L 570 184 M 530 286 L 570 258" stroke="#64748b" stroke-width="1.8" fill="none"/>
+
+    <!-- Column 4: Channels & Cockpit UIs -->
+    <rect x="570" y="20" width="194" height="52" rx="7" fill="#0284c7" filter="url(#shadow)"/>
+    <text x="667" y="42" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Telegram &amp; Discord</text>
+    <text x="667" y="57" fill="#e0f2fe" font-size="7.8" text-anchor="middle">Pinned Dashboard &amp; Webhook Embeds</text>
+
+    <rect x="570" y="84" width="194" height="56" rx="7" fill="url(#greenGrad)" filter="url(#shadow)"/>
+    <text x="667" y="107" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Mac Menu Bar Widget</text>
+    <text x="667" y="123" fill="#d1fae5" font-size="7.8" text-anchor="middle">AmizoneMenuBar.app • 460pt Glass Popover</text>
+
+    <rect x="570" y="152" width="194" height="56" rx="7" fill="#334155" filter="url(#shadow)"/>
+    <text x="667" y="175" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Local Dashboard Wrapper</text>
+    <text x="667" y="191" fill="#cbd5e1" font-size="7.8" text-anchor="middle">write_dashboard_html → dashboard.html</text>
+
+    <rect x="570" y="220" width="194" height="80" rx="8" fill="url(#cyanGrad)" filter="url(#shadow)"/>
+    <text x="667" y="246" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">Render Cloud Bot (cloud_bot.py)</text>
+    <text x="667" y="263" fill="#e0f2fe" font-size="8" text-anchor="middle">/api/widget JSON (KWGT &amp; PWA)</text>
+    <text x="667" y="280" fill="#bae6fd" font-size="8" font-weight="bold" text-anchor="middle">/widget Cloud PWA (SYNC_SECRET Gate)</text>
+  </svg>
+</div>
+
+<h2>1.3 Core Functional Modules</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 20%;">Module</th>
+      <th style="width: 24%;">File Path</th>
+      <th style="width: 56%;">Primary Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Crawler</b></td>
+      <td><code>crawler.py</code></td>
+      <td>Headless Chromium automation, session management, modal pop-up auto-dismissal, dynamic DOM extraction, and anti-detection headers.</td>
+    </tr>
+    <tr>
+      <td><b>Analyzer</b></td>
+      <td><code>analyzer.py</code></td>
+      <td>HTML text sanitization, SHA-256 fingerprinting, noise-filtered unified diffing, grade target calculators, exam room seating regex, and attendance rule evaluation.</td>
+    </tr>
+    <tr>
+      <td><b>Database</b></td>
+      <td><code>db.py</code></td>
+      <td>SQLite persistence layer operating in WAL mode with retry backoff. Manages baseline tab fingerprints, alert deduplication tables, course history, and bot state.</td>
+    </tr>
+    <tr>
+      <td><b>Notifier &amp; Local Wrapper</b></td>
+      <td><code>notifier.py</code><br><small>(1,719 lines)</small></td>
+      <td>Multi-channel briefing dispatcher (Telegram HTML + inline buttons, Discord Markdown, <code>sync_snapshot.json</code> exports) plus <code>write_dashboard_html</code> (L536) wrapping <code>dashboard.html</code> in adaptive Study Cockpit tokens.</td>
+    </tr>
+    <tr>
+      <td><b>Assistant Bot</b></td>
+      <td><code>telegram_bot.py</code><br><small>(1,104 lines)</small></td>
+      <td>Interactive local daemon listening on Telegram Bot API via long-polling. Handles instant DB queries, interactive <code>/predict</code> skip buttons, and async crawls.</td>
+    </tr>
+    <tr>
+      <td><b>Cloud Bot, Bridge &amp; PWA</b></td>
+      <td><code>cloud_bot.py</code> (4,874)<br><code>cloud_bridge.py</code> (391)</td>
+      <td>24/7 Render FastAPI server (Telegram webhooks, Discord slash commands &amp; component buttons, interactive <code>/predict</code>, <code>/api/widget</code>) plus the Cloud PWA (<code>/widget</code> in <code>cloud_bot.py</code>: phone bottom nav &lt;900px, desktop 244px sidebar ≥900px), synced via an outbound 15s heartbeat bridge.</td>
+    </tr>
+    <tr>
+      <td><b>Menu Bar Widget</b></td>
+      <td><code>menu_bar/AmizoneMenuBar.swift</code><br><small>(3,894 lines)</small></td>
+      <td>Native macOS SwiftUI + AppKit companion app (460pt translucent glass popover) displaying circular attendance rings, live exam countdowns, What-If steppers, and 5 tabs: <b>Overview, Timetable, Marks, Exams, Fees</b>.</td>
+    </tr>
+    <tr>
+      <td><b>Orchestrator &amp; Suite</b></td>
+      <td><code>main.py</code> (484) • <code>setup_credentials.py</code> (174)<br><code>tests/test_auditor.py</code> (1,900)</td>
+      <td>CLI entrypoint (<code>ProcessLock</code>, debounce guard, Keychain auth, <code>--home-only</code>/full audits), credential setup CLI, and 100 pytest tests (<code>cloud_bot.py</code> 5,565, <code>AmizoneMenuBar.swift</code> 5,614, <code>analyzer.py</code> 1,964, <code>notifier.py</code> 1,887, <code>telegram_bot.py</code> 1,096, <code>crawler.py</code> 895, <code>main.py</code> 484, <code>cloud_bridge.py</code> 440, <code>db.py</code> 283, <code>setup_credentials.py</code> 174 = 18,402 app source lines + 3,372 test lines).</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- END: 01_overview.html -->
+<!-- START: 02_build_journey.html -->
+<!-- SECTION 2: HOW IT WAS MADE & LIFECYCLE TRACE -->
+<h1 class="chapter-start">Section 2: How It Was Made (End-to-End Build Journey)</h1>
+
+<h2>2.1 The Chronological Build Journey</h2>
+<p>
+  The architecture of <b>AmizoneAuditor</b> evolved across nine engineering phases, moving from an ad-hoc local script to an autonomous background copilot, adaptive Study Cockpit UI, 60fps GPU motion layer, and native macOS glass vibrancy:
+</p>
+
+<h3>Phase 1: Raw Prototype & Authentication Feasibility</h3>
+<p>
+  Initial exploration revealed that Amizone cannot be scraped via standard HTTP libraries (such as <code>requests</code>, <code>httpx</code>, or <code>urllib</code>) due to ASP.NET architecture: dynamic <code>__VIEWSTATE</code>, <code>__EVENTVALIDATION</code>, and client-side JavaScript session initialization. Playwright was selected to control a real Chromium instance, executing a headless login, handling the ASP.NET form postback, and persisting session cookies.
+</p>
+
+<h3>Phase 2: Differential State Tracking & Content Sanitization</h3>
+<p>
+  Direct DOM scraping yielded noisy, false-positive change alerts due to real-time clock widgets, CSRF tokens, and dynamic session IDs in the HTML markup. To achieve deterministic change detection:
+</p>
+<ul>
+  <li>A robust HTML cleaner was developed in <code>analyzer.py</code> that strips script tags, styles, navigation bars, and whitespace artifacts.</li>
+  <li>Cleaned text was hashed using <b>SHA-256</b> and stored in a lightweight local <b>SQLite database</b>.</li>
+  <li>Whenever a tab's hash changes, <code>difflib.unified_diff</code> isolates the exact newly added or modified text lines, feeding only genuinely modified content into the rule engine.</li>
+</ul>
+
+<h3>Phase 3: Multi-Channel Executive Notifiers & Deduplication</h3>
+<p>
+  Once change detection was stable, rich formatting engines were built:
+</p>
+<ul>
+  <li><b>Telegram In-Place Editing:</b> Rather than spamming the student with dozens of consecutive messages, the bot updates a single pinned executive dashboard in-place using <code>editMessageText</code>.</li>
+  <li><b>Alert Deduplication:</b> A dedicated SQLite table (<code>seen_alerts</code>) tracks the hash of past notifications so students are never alerted twice for the same announcement or fee notice.</li>
+  <li><b>Discord Webhook Engine:</b> Formats structured, color-coded embeds with attendance warning thresholds (Green ≥78%, Amber 75–78%, Red &lt;75%).</li>
+</ul>
+
+<h3>Phase 4: Two-Way Interactive Copilot & Zero-Human Daemonization</h3>
+<p>
+  The fourth phase transformed the auditor from a passive scheduled script into an active 2-way AI assistant:
+</p>
+<ul>
+  <li>Implemented <code>telegram_bot.py</code> providing sub-second answers to student queries: <code>/status</code>, <code>/schedule</code>, <code>/exam</code>, <code>/predict</code>, <code>/fees</code>, and <code>/now</code>.</li>
+  <li>Engineered the <b>Sleep-Wake Network Debounce Guard</b> to prevent premature DNS failures when a MacBook opens its lid.</li>
+  <li>Resolved macOS launchd SSL certificate trust barriers by configuring explicit system root CA bundles (<code>/etc/ssl/cert.pem</code>).</li>
+  <li>Configured SQLite <b>Write-Ahead Logging (WAL)</b> to enable non-blocking concurrent reads and writes between the background scraper and the Telegram assistant.</li>
+</ul>
+
+<h3>Phase 5: 24/7 Cloud Assistant, Dual-Engine Cloud Bridge, & High-Concurrency Hardening</h3>
+<p>
+  The final production phase deployed the system to the cloud for zero-battery-drain 24/7 responsiveness:
+</p>
+<ul>
+  <li><b>24/7 Render Service:</b> Deployed <code>cloud_bot.py</code> serving both Discord HTTP interaction webhooks (zero-gateway) and Telegram webhooks from a single free-tier container (&lt;750 hrs/month).</li>
+  <li><b>Two-Way Cloud Bridge (<code>cloud_bridge.py</code>):</b> Established an outbound 15s heartbeat bridge behind home NAT, allowing Discord/Telegram slash commands (<code>/now</code>, <code>/quick</code>) to trigger immediate local scans on the user's Mac.</li>
+  <li><b>Kernel-Level Process Locking:</b> Added <code>ProcessLock</code> using <code>fcntl.flock</code> on <code>.crawl.lock</code> to prevent concurrent crawls (e.g. 8:00 PM scheduled launchd run colliding with on-demand user commands).</li>
+  <li><b>SQLite Concurrency &amp; Retry Resilience:</b> Scaled busy timeout to 30s with 5-attempt exponential backoff retries, ensuring database locks never crash an active audit.</li>
+  <li><b>False Alarm Suppression:</b> Hardened notification dispatch to reject 0-change alerts, filtered out Amizone dashboard attendance summary tier widgets (phantom course <code>'0'</code>), discarded midnight date rollovers (<code>November 25, 2026</code>), and translated Telegram HTML into clean Discord Markdown.</li>
+  <li><b>Optimized 4-Interval Daily Cadence:</b> Consolidated scheduled <code>launchd</code> runs to four strategic milestones (<code>12:00 AM</code>, <code>6:00 AM</code>, <code>12:00 PM</code>, <code>6:00 PM</code>) while leaving normal macOS hardware sleep behavior untouched.</li>
+</ul>
+
+<h3>Phase 6: Native macOS Menu Bar Companion Widget (SwiftUI + AppKit)</h3>
+<p>
+  To provide zero-click glanceability on macOS without opening a browser or chat app, the final phase added a standalone native Swift menu bar application (<code>menu_bar/AmizoneMenuBar.app</code>):
+</p>
+<ul>
+  <li><b>Menu Bar Status Pill:</b> Uses macOS <code>NSStatusItem</code> with <code>LSUIElement=true</code> (zero Dock icon) showing live status such as <code>CompMath in 12h 36m • 91.7%</code> directly beside Wi-Fi and Control Center.</li>
+  <li><b>Circular Attendance Rings &amp; Alignment:</b> Built custom Amizone-inspired circular progress rings using flat <code>.butt</code> strokes inside <code>50×50pt</code> rings paired with clean fixed-column alignment for attended fractions, safe-skip capsules, and internal marks.</li>
+  <li><b>Segmented Mini-Tabs &amp; Live Countdown Ticker:</b> Organized the translucent popover into <b>Overview</b>, <b>Timetable</b>, and <b>Exams</b> tabs, powered by a 1-second timer computing live <code>HH:MM:SS</code> exam countdowns and smart midnight schedule reconciliation.</li>
+  <li><b>Interactive In-Memory What-If Skip Stepper:</b> Added per-row <code>−</code> / <code>+</code> steppers letting students preview the exact attendance and safe-skip impact of missing or attending future lectures live in memory without modifying SQLite.</li>
+</ul>
+
+<h3>Phase 7: Study Cockpit Redesign (Cross-Surface Unification)</h3>
+<p>
+  Commit <code>fb4f3d6</code> unified visual hierarchy across the Cloud PWA (<code>/widget</code> in <code>cloud_bot.py</code>), macOS Menu Bar popover (<code>AmizoneMenuBar.swift</code>, widened to <code>460pt</code> with forced dark mode removed), and local <code>dashboard.html</code> wrapper (<code>write_dashboard_html</code> in <code>notifier.py</code>):
+</p>
+<ul>
+  <li><b>Responsive Multi-Surface Layout:</b> Cloud PWA switches from a mobile single-column cockpit (&lt;900px, fixed 5-tab bottom navigation bar) to a <code>1240px</code> desktop cockpit (≥900px, sticky <code>244px</code> sidebar + 2-column Overview grid).</li>
+  <li><b>Design Tokens:</b> Dark default canvas <code>#0B0E14</code>, surface <code>#131823</code>, elevated <code>#1B2232</code>, text primary/secondary/muted <code>#F3F6FC</code>/<code>#9BA6BD</code>/<code>#7C88A1</code>; Light theme canvas <code>#F4F6FA</code>, surface <code>#FFFFFF</code>, elevated <code>#EEF2F8</code>, text <code>#0F172A</code>/<code>#475569</code>/<code>#526075</code>; semantic green/amber/red/blue/slate tones; spacing <code>4/8/12/16/24px</code>; radii <code>8/12/16px</code>; typography scale <code>11/12.5/14/16/24px</code> with <code>tabular-nums</code>.</li>
+  <li><b>Light-Theme WCAG AA Contrast Audit:</b> Measured computed token contrast with Python luminance checks; darkened failing light colors to <code>text-muted: #526075</code>, <code>safe-text: #166534</code>, and <code>warn-text: #92400E</code> (≥4.5:1 small-text contrast).</li>
+  <li><b>Per-Tab Design:</b> <b>Overview</b> prioritizes the Next Exam hero (escalating urgency tone + "What you need in final theory" grade chips), attendance rows sorted lowest margin first, and a collapsed Exempt footnote; <b>Timetable</b> displays a vertical timeline and a unified off-day card; <b>Marks</b> adds score distribution + per-course bars; <b>Exams</b> separates Upcoming vs. collapsible Completed cards; <b>Fees</b> compacts clean standing rows with expandable verification details.</li>
+  <li><b>Reliability States &amp; Boundary Guarantee:</b> Added loading skeletons, explicit offline/error banners with Retry, and a ≥24h stale snapshot warning banner. Verified <code>git diff 5cb7694 -- crawler.py cloud_bridge.py analyzer.py setup_credentials.py</code> is empty (zero scraping/math/sync logic changes); <code>/api/widget</code> JSON keys remain unchanged, so Android KWGT home widgets stay unaffected and do <b>not</b> receive Web HTML UI changes.</li>
+</ul>
+
+<h3>Phase 8: GPU Motion Layer (Steps 1–6)</h3>
+<p>
+  Every transition animates only GPU-composited properties (<code>transform</code>, <code>opacity</code>, <code>stroke-dashoffset</code>, plus SwiftUI springs and <code>.contentTransition(.numericText())</code>), honors <code>prefers-reduced-motion</code> / <code>accessibilityReduceMotion</code>, and never replays on 60s background refreshes or 1s countdown ticks:
+</p>
+<ul>
+  <li><b>Step 1 (<code>613501b</code>) — Gauges &amp; Count-Ups:</b> SVG ring <code>stroke-dashoffset</code> fill (~<code>720–750ms</code> ease-out), percentage count-up, and Marks <code>scaleX</code> bars filling from zero (CSS/RAF + SwiftUI <code>overviewReveal</code>/<code>marksReveal</code>).</li>
+  <li><b>Step 2 (<code>5281568</code>) — What-If In-Place Deltas:</b> Replaced full <code>innerHTML</code> list rebuilds on <code>adj()</code> with targeted <code>updateCourseSimUI(code)</code> DOM updates (~<code>240ms</code> ring/number interpolation + <code>220ms</code> badge morph). Verified simulation state survives the 60s refresh and 10 rapid taps settle on the exact math result.</li>
+  <li><b>Step 3 (<code>41aefb7</code>) — Tabs &amp; Card Stagger:</b> Sliding active tab pill (CSS <code>translateX</code>/<code>Y</code> + SwiftUI <code>matchedGeometryEffect</code>), directional tab crossfade (~<code>210ms</code>), and <code>40ms</code>-stepped card stagger.</li>
+  <li><b>Step 4 (<code>f916421</code>) — Per-Digit Countdown &amp; Urgency Pulse:</b> Split <code>d/h/m/s</code> into per-character slots so only changing digits animate (<code>180ms</code> <code>cdDigitTick</code> / SwiftUI <code>AnimatedCountdownText</code>); added a phase-locked <code>2.5s</code> <code>opacity</code>+<code>scale</code> breathing border when ≤1 day remains.</li>
+  <li><b>Step 5 (<code>dca6fcf</code>, fix <code>760d29b</code>) — Sync Feedback, Shimmer &amp; Collapsibles:</b> Button rotation spinner → checkmark confirmation → <code>ALL CLEAR</code> glow ring, explicit Retry error states, <code>translateX</code> skeleton shimmer, and CSS <code>grid-template-rows: 0fr→1fr</code> / SwiftUI spring collapsibles (Exempt, Completed exams, Fee details).</li>
+  <li><b>Step 6 (<code>ad3d8d5</code>) — Timetable Now Marker, Haptics &amp; Hover:</b> Pulsing node halo + <code>scaleX</code> progress line on current/next lecture, feature-detected <code>navigator.vibrate(10)</code> (non-throwing fallback on desktop/iOS), and <code>translateY(-2px)</code> hover lift scoped strictly inside <code>@media (hover: hover) and (pointer: fine)</code> plus SwiftUI <code>CardHoverLiftModifier</code>.</li>
+</ul>
+<table>
+  <thead><tr><th style="width: 24%;">Web Display Flag</th><th style="width: 24%;">Mac Launch Flag</th><th style="width: 52%;">Display-Only Behavior (Zero Portal Writes / Real Syncs)</th></tr></thead>
+  <tbody>
+    <tr><td><code>?demo_urgent=1</code></td><td><code>--demo-urgent</code></td><td>Forces danger urgency tone and <code>2.5s</code> breathing glow on Exam Hero without altering real days remaining.</td></tr>
+    <tr><td><code>?demo_sync=loading|success|error</code></td><td><code>--demo-sync ...</code></td><td>Simulates spinner+shimmer, check+<code>ALL CLEAR</code> glow, or Retry error locally without calling <code>/api/widget/trigger</code> or <code>main.py</code>.</td></tr>
+    <tr><td><code>?demo_now=1</code></td><td><code>--demo-now</code></td><td>Synthesizes an in-progress Today slot on Timetable (plus pulse + <code>0.58</code> progress line) while real schedule stays clear.</td></tr>
+    <tr><td>—</td><td><code>--render-preview</code></td><td>Renders 2× Retina PNGs paired with <code>--tab</code>, <code>--scheme</code>, <code>--wallpaper</code>, and <code>--reduce-transparency</code>.</td></tr>
+  </tbody>
+</table>
+
+<h3>Phase 9: Native macOS Glass Popover (<code>feat/glass</code>)</h3>
+<p>
+  On branch <code>feat/glass</code> (<code>71d7c3b</code>, Swift-only in <code>AmizoneMenuBar.swift</code>), <code>PopoverWidgetView</code> replaces its opaque outer canvas with native SwiftUI <code>.regularMaterial</code> while keeping cards mostly opaque (<code>cardSurface</code> = <code>bgSurface</code> @ <code>0.84</code>, <code>cardElevated</code> = <code>bgElevated</code> @ <code>0.82</code>) with existing <code>1px</code> hairline borders and unchanged <code>CockpitTheme</code> text colors. When macOS <code>accessibilityReduceTransparency</code> is enabled, all surfaces revert to solid <code>bgCanvas</code>/<code>bgSurface</code>/<code>bgElevated</code>. Across 6 static <code>ImageRenderer</code> wallpaper previews (Dark &amp; Light themes × Light, Dark, and Busy wallpapers), sampled card contrast stayed ≥4.5:1 (<code>textPrimary</code> 14.91–16.50:1, <code>textSecondary</code> 6.34–7.26:1, <code>textMuted</code> 4.63–5.91:1). <i>Limitation: live desktop behind-window <code>NSPopover</code> translucency was verified by compile + <code>ImageRenderer</code> previews rather than interactive desktop window inspection.</i>
+</p>
+
+<div class="callout callout-info">
+  <div class="callout-title">📖 Beginning-to-End Story: Why Each Phase Existed</div>
+  Every component in AmizoneAuditor exists to solve a bottleneck discovered in the previous stage:<br>
+  <b>1. Problem:</b> Amizone blocks simple HTTP requests (ASP.NET ViewState &amp; popups) &rarr; <b>Solution:</b> Headless Playwright (<code>crawler.py</code>).<br>
+  <b>2. Problem:</b> Raw HTML changes every second (clocks, session tokens) &rarr; <b>Solution:</b> DOM cleaner + SHA-256 + noise-filtered <code>difflib</code> (<code>analyzer.py</code>, <code>db.py</code>).<br>
+  <b>3. Problem:</b> Chat alerts spammed every crawl &rarr; <b>Solution:</b> <code>seen_alerts</code> deduplication + Telegram <code>editMessageText</code> dashboards (<code>notifier.py</code>).<br>
+  <b>4. Problem:</b> Laptop sleep/wake crashed DNS &amp; LaunchAgents lacked SSL roots &rarr; <b>Solution:</b> Sleep-wake debounce, <code>/etc/ssl/cert.pem</code>, and SQLite WAL.<br>
+  <b>5. Problem:</b> Chat commands failed when the Mac slept, and overlapping crawls locked Chrome &rarr; <b>Solution:</b> 24/7 Render cloud cache (<code>cloud_bot.py</code>) + NAT-bypass bridge (<code>cloud_bridge.py</code>) + <code>ProcessLock</code>.<br>
+  <b>6. Problem:</b> Checking bots still took clicks &rarr; <b>Solution:</b> Native SwiftUI Menu Bar widget (<code>AmizoneMenuBar.swift</code>) reading <code>sync_snapshot.json</code> locally in 0ms.<br>
+  <b>7. Problem:</b> Phone PWA &amp; Mac UI diverged visually with contrast/clutter gaps &rarr; <b>Solution:</b> Unified Study Cockpit tokens &amp; WCAG AA light/dark UI (<code>fb4f3d6</code>).<br>
+  <b>8. Problem:</b> Static UI transitions &amp; full-list What-If rebuilds felt abrupt &rarr; <b>Solution:</b> 60fps GPU-only Motion Steps 1–6 (<code>ad3d8d5</code>).<br>
+  <b>9. Problem:</b> Opaque Mac popover boxed out desktop context &rarr; <b>Solution:</b> Native <code>.regularMaterial</code> glass shell with contrast-safe opaque cards (<code>71d7c3b</code>).
+</div>
+
+<h2>2.2 Millisecond-by-Millisecond Runtime Lifecycle Trace</h2>
+<p>
+  When scheduled via <code>launchd</code> or triggered manually via <code>python3 main.py</code>, the system executes the following strict chronological sequence:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 12%;">Elapsed</th>
+      <th style="width: 28%;">Subsystem / Module</th>
+      <th style="width: 60%;">Operational Description & Failure Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>0 – 50 ms</b></td>
+      <td>Process Boot, Lock & SSL Injection</td>
+      <td><code>main.py</code> starts in unbuffered Python mode. Acquires non-blocking POSIX kernel lock via <code>ProcessLock</code> on <code>.crawl.lock</code> (cleanly aborting or waiting if another crawl is running). Injects macOS root CA bundle (<code>/etc/ssl/cert.pem</code>).</td>
+    </tr>
+    <tr>
+      <td><b>50 – 120 ms</b></td>
+      <td>Network Debounce Guard</td>
+      <td>Executes <code>wait_for_network_debounce(max_wait_seconds=12)</code>. Probes DNS resolution for <code>s.amizone.net</code> with 0.6s backoff. If Mac lid just opened, waits until Wi-Fi associates before launching browser.</td>
+    </tr>
+    <tr>
+      <td><b>120 – 180 ms</b></td>
+      <td>Configuration & Keychain</td>
+      <td>Loads <code>config.yaml</code>. Resolves absolute paths. Queries macOS Keychain via <code>keyring.get_password("AmizoneAuditor", "A104****002")</code>. Zero plaintext passwords stored on disk.</td>
+    </tr>
+    <tr>
+      <td><b>180 – 250 ms</b></td>
+      <td>Database Initialization</td>
+      <td>Opens <code>amizone_tabs.db</code> with 30s timeout and executes <code>PRAGMA journal_mode=WAL;</code> and <code>PRAGMA busy_timeout=30000;</code> with exponential backoff retry loops on write queries.</td>
+    </tr>
+    <tr>
+      <td><b>250 – 850 ms</b></td>
+      <td>Playwright Engine Spawn</td>
+      <td>Launches headless Chromium with <code>--disable-blink-features=AutomationControlled</code> and authentic macOS user-agent. Sets viewport to 1280×800. Registers auto-dialog handler to dismiss blocking alerts.</td>
+    </tr>
+    <tr>
+      <td><b>850 – 2800 ms</b></td>
+      <td>Portal Authentication</td>
+      <td>Navigates to <code>https://s.amizone.net/</code>. Fills <code>#_UserName</code> and <code>#_Password</code>, clicks <code>#login_submit</code>. Waits for URL change to <code>/Home</code>. Executes aggressive modal suppression loop to eliminate student feedback pop-ups.</td>
+    </tr>
+    <tr>
+      <td><b>2.8 – 14.5 s</b></td>
+      <td>Priority Tab Auditing</td>
+      <td>Visits prioritized tabs (Home, My Courses, My Faculty, Examination Result, Exam Schedule, Fee Details). Extracts live DOM content and today/tomorrow schedule from <code>.my-classes</code> widget.</td>
+    </tr>
+    <tr>
+      <td><b>14.5 – 15.2 s</b></td>
+      <td>Content Diffing & Analysis</td>
+      <td>Computes SHA-256 hashes for each tab. Diff engine runs against previous database snapshots. Analyzes attendance numbers, calculates safe skips, parses exam rooms/seating, and extracts grade targets.</td>
+    </tr>
+    <tr>
+      <td><b>15.2 – 16.5 s</b></td>
+      <td>Notification Dispatch</td>
+      <td>Formats compact Telegram HTML table, updates pinned message via <code>editMessageText</code>, dispatches rich Discord webhook embeds, and updates local <code>dashboard.html</code>.</td>
+    </tr>
+    <tr>
+      <td><b>16.5 – 17.0 s</b></td>
+      <td>Teardown & Clean Exit</td>
+      <td><code>finally</code> block executes: closes browser context, shuts down Playwright Chromium, closes SQLite handles, and exits with code 0. Zero zombie processes left in RAM.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- END: 02_build_journey.html -->
+<!-- START: 03_tradeoffs.html -->
+<!-- SECTION 3: ARCHITECTURAL DECISIONS & TRADE-OFF MATRIX -->
+<h1 class="chapter-start">Section 3: Architectural Decisions & Trade-Off Matrix</h1>
+
+<p>
+  Every layer in <b>AmizoneAuditor</b> was chosen through rigorous trade-off evaluation against alternative libraries and paradigms. This matrix outlines <b>why</b> specific technologies were chosen and the concrete failures observed with the alternatives:
+</p>
+
+<h2>3.1 Core Architecture Trade-Off Matrix ("Why X Instead of Y")</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 18%;">Dimension</th>
+      <th style="width: 22%;">Chosen Solution</th>
+      <th style="width: 22%;">Rejected Alternative</th>
+      <th style="width: 38%;">Architectural Rationale & Trade-Off Analysis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Language & Ecosystem</b></td>
+      <td><b>Python 3.14</b></td>
+      <td>TypeScript / Node.js or Swift</td>
+      <td>Python offers unparalleled native string-processing libraries (<code>difflib</code>, <code>re</code>), first-class SQLite support, multi-threaded subprocess management, and rich testing tooling (<code>pytest</code>) with minimal runtime overhead.</td>
+    </tr>
+    <tr>
+      <td><b>Browser Automation</b></td>
+      <td><b>Playwright (Chromium)</b></td>
+      <td>Selenium or Pure HTTP Requests (<code>requests</code>/<code>httpx</code>)</td>
+      <td>Amizone's ASP.NET WebForms rely heavily on client-side JS evaluation, ViewState postbacks, and AJAX partial updates. Pure HTTP scraping fails on session tokens and dynamic modals. Selenium is significantly heavier, slower, and lacks Playwright's auto-waiting and resilient dialog-kill handlers.</td>
+    </tr>
+    <tr>
+      <td><b>HTML Sanitization</b></td>
+      <td><b>BeautifulSoup4 (<code>html.parser</code>)</b></td>
+      <td><code>lxml</code> or Regex alone</td>
+      <td>Amizone's HTML markup is frequently malformed and non-standard. <code>lxml</code> strictly fails on malformed DOM trees without external C-bindings, while regex cannot parse nested structures. BS4 with the built-in parser is fast, robust, and zero-dependency on macOS.</td>
+    </tr>
+    <tr>
+      <td><b>Storage Engine</b></td>
+      <td><b>SQLite (WAL Mode)</b></td>
+      <td>JSON / CSV flat files or PostgreSQL</td>
+      <td>Flat JSON files risk corrupted writes during unexpected MacBook shutdowns or sleep events. PostgreSQL requires an active server daemon consuming RAM. SQLite embedded with <b>Write-Ahead Logging (WAL)</b> provides atomic transactions, sub-millisecond lookups, and concurrent multi-process reads.</td>
+    </tr>
+    <tr>
+      <td><b>Change Detection</b></td>
+      <td><b>SHA-256 + <code>difflib.unified_diff</code></b></td>
+      <td>Full String Equality or LLM-based Diffing</td>
+      <td>Full string equality triggers false positives on timestamp/clock changes. An LLM diff engine is slow, non-deterministic, consumes gigabytes of RAM, and drains laptop battery. SHA-256 provides instant <i>unchanged</i> validation in &lt;1ms; <code>difflib</code> isolates exact line deltas deterministically.</td>
+    </tr>
+    <tr>
+      <td><b>Triage & Alert Engine</b></td>
+      <td><b>Deterministic Regex Rules</b></td>
+      <td>Local LLM (e.g., Ollama / LLaMA-3)</td>
+      <td>Academic attendance thresholds (&lt;75% debarment) require 100% deterministic mathematical safety. An LLM can hallucinate or fail silently on edge-case courses (like 0/0 exempt courses). Deterministic rules execute in 0.2ms with zero RAM footprint.</td>
+    </tr>
+    <tr>
+      <td><b>Credential Storage</b></td>
+      <td><b>macOS Keychain (<code>keyring</code>)</b></td>
+      <td><code>.env</code> file or Hardcoded credentials</td>
+      <td>Plaintext credentials in <code>.env</code> files or code repositories create critical security vulnerabilities. macOS Keychain stores credentials in an OS-encrypted keychain database gated by login session and ACLs, accessible only to authorized local processes without exposing plaintext files in the repository.</td>
+    </tr>
+    <tr>
+      <td><b>Background Scheduling</b></td>
+      <td><b>macOS <code>launchd</code> (LaunchAgents)</b></td>
+      <td>Unix <code>cron</code> or permanent Playwright daemon</td>
+      <td>Keeping Playwright Chromium open consumes heavy memory and breaks across laptop sleep cycles. Unix <code>cron</code> on macOS skips missed jobs when the lid is closed. <code>launchd</code> wakes periodic <code>main.py</code> crawls cleanly and exits to <b>0 MB RAM</b> between runs; persistent lightweight processes stay separate (<code>cloud_bridge.py</code> measured at ~23 MB RSS on the author's Mac, plus live SwiftUI <code>AmizoneMenuBar.app</code> UI when running).</td>
+    </tr>
+    <tr>
+      <td><b>Notification Channels</b></td>
+      <td><b>Telegram HTML + Discord Webhooks</b></td>
+      <td>Apple Notes (<code>osascript</code>) or Email (SMTP)</td>
+      <td>Apple Notes scripting via AppleScript is brittle, creates duplicate notes, and cannot update in-place cleanly. Email is noisy and slow. Telegram allows in-place live dashboard updates (<code>editMessageText</code>) and mobile push notifications with zero latency.</td>
+    </tr>
+    <tr>
+      <td><b>Interactive Assistant</b></td>
+      <td><b>Telegram Long-Polling (<code>getUpdates</code>)</b></td>
+      <td>Webhook server (Flask / FastAPI)</td>
+      <td>A webhook server requires a publicly accessible IP, dynamic DNS, or tunnels (e.g., Cloudflare Tunnel / ngrok) which break on campus Wi-Fi. Telegram long-polling connects outbound over standard HTTPS, bypassing firewalls and NAT seamlessly.</td>
+    </tr>
+    <tr>
+      <td><b>Desktop Menu Bar Widget</b></td>
+      <td><b>Native SwiftUI + AppKit (<code>AmizoneMenuBar.swift</code>)</b></td>
+      <td>Electron App or SwiftBar / xbar plugin</td>
+      <td>Electron apps bundle a full Chromium runtime (~180+ MB baseline) and SwiftBar limits rich custom layouts. Compiling a single-file native Swift binary yields native AppKit tray controls, SwiftUI <code>.regularMaterial</code> glass vibrancy, circular progress rings, and interactive in-memory steppers (~126 MB RSS measured on the author's Mac for the live UI vs. zero external runtime deps).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-info">
+  <div class="callout-title">💡 Ephemeral Crawler vs. Resident Daemons Memory Model</div>
+  The heavy Playwright/Chromium scraper (<code>com.amizone.auditor.plist</code>) runs on <code>launchd</code> intervals and tears down completely to <b>0 MB idle RAM</b> between audits. Continuous responsiveness is handled separately by the lightweight <code>cloud_bridge.py</code> daemon (~23 MB RSS approximate, measured on the author's Mac via <code>ps</code>) and the optional menu bar UI (~126 MB RSS approximate).
+</div>
+
+<!-- END: 03_tradeoffs.html -->
+<!-- START: 04_edge_cases.html -->
+<!-- SECTION 4: PROBLEMS ENCOUNTERED, ERRORS FIXED & EDGE-CASE ENGINEERING -->
+<h1 class="chapter-start">Section 4: Problems Encountered, Errors Fixed & Edge-Case Engineering</h1>
+
+<p>
+  Building a reliable production crawler against an unpredictable academic portal on macOS revealed ten significant real-world failure modes. This section documents the <b>Problem → Root Cause → Exact Code Fix → Verification</b> for each issue:
+</p>
+
+<h2>4.1 MacBook Sleep-Wake Network Debounce Guard</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When a MacBook is closed, <code>launchd</code> pauses scheduled jobs. When the lid opens, <code>launchd</code> triggers the delayed job instantly—before macOS has re-associated with Wi-Fi or completed DHCP lease acquisition. This resulted in premature <code>net::ERR_NAME_NOT_RESOLVED</code> crashes within Playwright.
+</div>
+<p><b>Root Cause:</b> macOS wakes the CPU and scheduled daemons in &lt;100ms, but Wi-Fi hardware negotiation and DNS server routing take between 1.5 and 4.0 seconds.</p>
+<p><b>The Code Fix:</b> Implemented <code>wait_for_network_debounce(max_wait_seconds=12)</code> in <code>main.py</code>. It performs active socket DNS resolution against <code>s.amizone.net</code> with progressive 0.6s polling intervals before any Chromium browser instance is launched.</p>
+
+<h2>4.2 macOS Launchd Missing Root CA Certificate Trust</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  The interactive Telegram Assistant ran without errors in a terminal session, but when loaded as a background daemon under <code>launchd</code> (<code>com.amizone.bot.plist</code>), every outbound HTTPS request to <code>api.telegram.org</code> failed silently:
+  <code>[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1077)</code>
+</div>
+<p><b>Root Cause:</b> User terminal sessions inherit <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code> from macOS shell profiles. In contrast, <code>launchd</code> daemons execute in an isolated environment without user environment variables. Python 3.14's OpenSSL dynamic library defaulted to a non-existent internal path, rejecting all TLS connections.</p>
+<p><b>The Code Fix:</b>
+  1. Injected <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code> into <code>com.amizone.bot.plist</code> and <code>com.amizone.auditor.plist</code>.<br>
+  2. Implemented <code>create_ssl_context()</code> in <code>telegram_bot.py</code> which explicitly loads macOS system certificates from <code>/etc/ssl/cert.pem</code> and attaches it directly to all <code>urllib.request.urlopen(..., context=self.ssl_context)</code> calls.
+</p>
+
+<h2>4.3 Telegram Polling Socket Timeout & Update Offset Skip Bug</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Students reported that Telegram bot commands were either taking 25+ seconds to reply or failing to reply completely.
+</div>
+<p><b>Root Cause:</b> Two simultaneous bugs were identified:<br>
+  1. <i>Fast-forward offset bug:</i> Startup code invoked <code>getUpdates?offset=-1</code>, skipping the user's latest incoming messages before they were processed.<br>
+  2. <i>Socket lock bug:</i> Telegram server-side hold (<code>timeout=25</code>) combined with Python's default socket timeout caused macOS socket read threads to hang.<br>
+  3. <i>Subprocess blocking:</i> The <code>/now</code> command was executing <code>subprocess.run()</code> synchronously on the main polling loop thread, freezing all responses for 20 seconds.
+</p>
+<p><b>The Code Fix:</b>
+  1. Switched to snappy server-side long-polling (<code>timeout=5</code>) with an explicit 10s socket timeout.<br>
+  2. Persisted <code>telegram_last_update_id</code> in SQLite so updates are strictly processed sequentially without skipping.<br>
+  3. Moved <code>/now</code> execution into an asynchronous daemon worker thread (<code>threading.Thread(target=_do_audit, daemon=True)</code>). Instant DB commands like <code>/status</code>, <code>/schedule</code>, and <code>/exam</code> reply in &lt;0.2 seconds.
+</p>
+
+<h2>4.4 SQLite Multi-Process Concurrency & WAL Mode Migration</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When the background audit crawler (<code>main.py</code>) was actively writing course attendance and tab hashes, simultaneous user queries on Telegram (<code>/status</code>) would crash with <code>sqlite3.OperationalError: database is locked</code>.
+</div>
+<p><b>Root Cause:</b> SQLite default journal mode (<code>DELETE</code>) uses exclusive file locks during write transactions, preventing any process from reading until the transaction commits.</p>
+<p><b>The Code Fix:</b> Migrated the database connection layer in <code>db.py</code> to <b>Write-Ahead Logging (WAL)</b> mode:
+  <code>conn.execute("PRAGMA journal_mode=WAL;")</code> and <code>conn.execute("PRAGMA busy_timeout=10000;")</code>. WAL allows unlimited concurrent readers alongside active write transactions with zero locking contention.
+</p>
+
+<h2>4.5 Substring Matching Bug on Promotional Modal Text ("depending")</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  The bot's <code>/fees</code> command erroneously reported an urgent pending fee warning even though the student had paid 3rd semester fees months ago and the Home dashboard explicitly confirmed "No Fee Due".
+</div>
+<p><b>Root Cause:</b> Amizone embeds a promotional modal from GrayQuest at the bottom of the Fee Details tab containing the text: <i>"...Select an EMI option depending on your convenience."</i> The parser checked <code>if "pending" in line.lower()</code>, which matched the substring <b>"pending"</b> inside <b>"de-pending"</b>!</p>
+<p><b>The Code Fix:</b>
+  1. Added an authoritative check against the Home tab header (<code>Line 3: "No Fee Due"</code>).<br>
+  2. Replaced loose substring matching with regex word boundaries (<code>\b(?:unpaid|overdue|late fee|fee due|amount due)\b</code>).<br>
+  3. Added an explicit ignore list for partner promotional text (<code>grayquest</code>, <code>emi</code>, <code>insurance</code>).
+</p>
+
+<h2>4.6 ASP.NET Unskippable Pop-up Modals & Feedback Overlays</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Amity University frequently pushes mandatory unskippable feedback forms, event registrations, and anti-ragging notices that appear upon login, covering the viewport and intercepting all click events.
+</div>
+<p><b>Root Cause:</b> Bootstrap/jQuery modal backdrops (<code>.modal-backdrop</code>) prevent interaction with underlying navigation elements. Playwright throws <code>TimeoutError: element is not clickable</code>.</p>
+<p><b>The Code Fix:</b> Engineered a four-tier modal suppression loop in <code>crawler.py</code>:
+  1. Searches for standard dismiss buttons (<code>button[data-dismiss="modal"]</code>, <code>.close</code>, <code>#btnDismiss</code>).<br>
+  2. Dispatches native <code>Escape</code> keyboard events.<br>
+  3. Injects client-side DOM cleanup scripts removing <code>.modal</code> and <code>.modal-backdrop</code> elements directly from the DOM tree.<br>
+  4. Removes the CSS <code>overflow: hidden</code> lock from the HTML body so scrolling and clicks resume unimpeded.
+</p>
+
+<h2>4.7 Zero-Attendance & Exempt Course Handling (0/0 Ratio)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Non-credit courses, research seminars, or exempt subjects with 0 attended out of 0 conducted classes (e.g., <code>0/0</code>) were triggering division-by-zero crashes or false debarment alerts (&lt;75%).
+</div>
+<p><b>The Code Fix:</b> In <code>analyzer.py</code>, attendance percentage calculation explicitly checks total lectures:
+  <code>pct = (attended / total * 100.0) if total &gt; 0 else 100.0</code>. 
+  Exempt courses display as <code>N/A (0/0)</code> and are excluded from critical attendance alarm rules.
+</p>
+
+<h2>4.8 Telegram HTML Character Limits & Formatting Constraints</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Telegram messages have a strict 4,096-character limit and mobile clients wrap monospace tables wider than 25 characters, rendering complex attendance tables illegible. Furthermore, unescaped <code>&lt;</code>, <code>&gt;</code>, or <code>&amp;</code> characters in error strings crash the Telegram API with HTTP 400.
+</div>
+<p><b>The Code Fix:</b>
+  1. Enforced a strict ≤25 character column budget per row inside native expandable code blockquotes (<code>&lt;blockquote expandable&gt;&lt;code&gt;...&lt;/code&gt;&lt;/blockquote&gt;</code>).<br>
+  2. Sanitized all dynamic strings using <code>html.escape()</code>.<br>
+  3. Implemented automatic plain-text fallback in <code>send_message()</code>: if Telegram rejects an HTML tag, the bot strips all tags via regex and re-dispatches the message as clean plain text.
+</p>
+
+<h2>4.9 Decoupling Examination Logistics (/exam) from Academic Targets (/targets) & Dynamic Venue Parsing</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Initial versions conflated examination schedule tracking with grade target calculation under a single overloaded command. When users ran <code>/exam</code>, they received mathematical theory target marks instead of practical exam logistics (examination date, start time, countdown, room number, floor, building block, and campus entry gate). Furthermore, Amity's portal publishes seating plans asynchronously: immediate upcoming exams have detailed venue allocations (e.g., <code>Block - I2 , Fourth Floor , Room No -405 • Campus Entry :- From Gate No : 2</code>), while future datesheet entries lack seating metadata until 24–48 hours prior.
+</div>
+<p><b>Root Cause:</b> Student needs during exam season require two distinct cognitive flows: immediate logistical preparedness (where and when to physically sit) versus academic threshold modeling (how many marks out of 60 are required for an A+). Parsing seating data requires multi-line token scanning across variable DOM rows without crashing when venue metadata is absent.</p>
+<p><b>The Code Fix:</b>
+  1. Cleanly separated commands: <code>/exam</code> exclusively tracks datesheet, paper timings, dynamic countdowns, and room/block seating allocations; <code>/targets</code> evaluates reverse internal-assessment target marks.<br>
+  2. Enhanced <code>parse_exam_schedule()</code> in <code>analyzer.py</code> to scan multi-line venue tokens (matching <code>room</code>, <code>block</code>, <code>hall</code>, <code>seat</code>, <code>location</code>, <code>campus entry</code>, <code>gate</code>) and clean them into scannable strings (<code>Block I2, 4th Floor, Room 405</code> • <code>Entry: Gate 2</code>).<br>
+  3. Formatted <code>handle_exam()</code> in <code>telegram_bot.py</code> to highlight immediate papers with countdown badges (<code>🔥 TODAY</code>, <code>⚡ TOMORROW</code>, <code>⏳ In N days</code>), fallback to <i>Venue not allocated yet</i> for distant papers, fold completed examinations into expandable native blockquotes without leading blank lines, and provide 1-tap inline buttons to view targets or sync live.
+</p>
+
+<h2>4.10 Attendance Safe-Skips Math: 78% Buffer Target vs. 75% Debarment Floor</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Early bot releases labeled attendance buffers as <code>Safe (Above 78%)</code> while computing skips using Amity's 75% debarment denominator (<code>floor((attended - 0.75 * total) / 0.75)</code>). For instance, in Java (59/64), skipping 14 lectures brought attendance to 59/78 = 75.6%—satisfying the 75% debarment floor but violating the 78% safety target!
+</div>
+<p><b>Root Cause:</b> Conflating the strict minimum university debarment line (75.0%) with the student's operational buffer target (78.0%).</p>
+<p><b>The Code Fix:</b>
+  1. Parameterized <code>compute_safe_skips(attended, total, short=False, target_pct=78.0)</code> in <code>notifier.py</code>.<br>
+  2. Evaluated skips strictly against 78.0%: <code>skips = int((attended - 0.78 * total) / 0.78)</code>, guaranteeing that even after taking all calculated skips, attendance remains mathematically at or above 78.0% (e.g. Java correctly yields <code>+11</code>, CompMath yields <code>+10</code>).<br>
+  3. Synchronized <code>/status</code>, <code>/predict</code>, and dashboard alerts to use the identical 78.0% boundary.
+</p>
+
+<h2>4.11 Exam-Aware Daily Timetable & Cross-Tab Schedule Reconciliation</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  On official examination days when regular university lectures were suspended, <code>/schedule</code> celebrated with <i>No scheduled lectures tomorrow 🎉</i> even though an end-term examination (e.g. <code>CompMath (MATH125)</code> at 14:00 in Block I2) was scheduled for that exact day.
+</div>
+<p><b>Root Cause:</b> <code>latest_schedule</code> extracted data exclusively from the Home dashboard's <code>.my-classes</code> lecture widget, which goes empty during examination weeks.</p>
+<p><b>The Code Fix:</b>
+  Integrated cross-tab reconciliation in <code>handle_schedule()</code>: the bot cross-queries the <code>Exam Schedule</code> tab for today's and tomorrow's calendar dates. When an exam is detected, the empty-lecture message is replaced with an authoritative exam banner displaying start time, course code, and cleaned venue details.
+</p>
+
+<h2>4.12 Telegram 1-Tap Inline Keyboard Callbacks & Edit-in-Place Audits</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Running <code>/now</code> flooded the chat with two separate messages (initial "Starting..." followed by completion), and navigating between commands required tedious manual typing on mobile keyboards.
+</div>
+<p><b>The Code Fix:</b>
+  1. Converted <code>handle_now()</code> into an edit-in-place workflow via <code>editMessageText</code>, mutating the initial progress notice into <code>✅ Sync complete in 13.4s • 0 changes</code> in a single message.<br>
+  2. Implemented native <b>Inline Keyboards</b> on all bot responses (<code>[ 🎯 View Targets ]</code>, <code>[ 📝 All Exams ]</code>, <code>[ 🔄 Sync Now ]</code>) coupled with a non-blocking <code>callback_query</code> event listener in <code>poll_updates()</code> and <code>answerCallbackQuery</code>.
+</p>
+
+<h2>4.13 Autonomous Zero-Touch Headless Scraping vs. --headed Emergency Recovery</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Users frequently worry that anti-bot gates (such as Cloudflare Turnstile verification) will break hands-free background automation by requiring manual user interaction on every crawl, defeating the purpose of an autonomous copilot.
+</div>
+<p><b>Root Cause:</b> Traditional headless bots using stripped Chromium builds ("Chrome for Testing") lack genuine user-agent telemetry, font catalogs, and persistent TLS state, prompting WAFs to throw interactive verification challenges on every request.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Zero-Touch Autonomous Execution:</b> Configured <code>crawler.py</code> to launch the system's native Google Chrome binary with a persistent profile (<code>~/.amizone_browser_profile</code>) and automation flag masking (<code>--disable-blink-features=AutomationControlled</code>). This passes Cloudflare Turnstile token validation automatically in under 1 second without human intervention.<br>
+  2. <b><code>--headed</code> as Emergency Diagnostic Fallback:</b> Visible browser mode (<code>python3 main.py --headed</code>) is reserved strictly as an exceptional recovery fallback. It is only required if university IT pushes an unexpected breaking UI redesign, full-screen mandatory feedback surveys, or during initial setup—returning immediately to 100% headless, invisible background execution once resolved.
+</p>
+
+<h2>4.14 Decoupled Zero-Interference Sync Memory Architecture (/sync vs /now)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Users querying synchronization status on mobile Telegram often triggered an expensive, blocking 20–35 second full-portal crawl on their Mac. When the Mac was closed, sleeping, or running heavy compilation tasks, invoking <code>/sync</code> or tapping the <code>[ 🔄 Sync ]</code> inline button needlessly spun up Chrome processes, drained battery, or failed when the host machine was away.
+</div>
+<p><b>Root Cause:</b> Conflating an instantaneous <i>state inspection query</i> ("what is the memory of the last sync?") with an active <i>data mutation pipeline</i> ("launch Chrome and crawl 10 portal tabs right now").</p>
+<p><b>The Code Fix:</b>
+  1. <b>Decoupled Sync Memory (<code>/sync</code>):</b> Implemented <code>handle_sync()</code> in <code>telegram_bot.py</code>. It inspects local SQLite state (<code>amizone_tabs.db</code>) and the exported <code>sync_snapshot.json</code> in under 0.05 seconds, immediately rendering audit freshness (<i>Synced 2m ago</i>), overall portal status, course attendance safety buffers, and the next upcoming exam milestone—with <b>zero Mac browser interference</b> and zero CPU impact.<br>
+  2. <b>Explicit Force Live Crawl (<code>/now</code>):</b> Reserved <code>handle_now()</code> specifically for explicit manual crawl triggers (via <code>/now</code>, <code>/crawl</code>, or the inline <code>[ ⚡ Force Live Crawl ]</code> button), providing live edit-in-place progress reporting.<br>
+  3. <b>Decoupled Cloud Export:</b> Added <code>write_sync_snapshot()</code> to <code>Notifier</code>. Every completed audit writes a clean, serialized JSON snapshot (<code>sync_snapshot.json</code>) that can be served anywhere—including remote servers or cloud runners—without touching the Mac host.
+</p>
+
+<h2>4.15 24/7 Cloud Assistant Deployment on Render.com & Zero-Mac Dependency Webhook Architecture</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When users closed their MacBook lid on battery or powered down their laptop while travelling to campus, local daemon polling ceased. Telegram messages sent from mobile devices queued unanswered in the cloud until the MacBook was manually reopened.
+</div>
+<p><b>Root Cause:</b> Running the interactive Telegram listener on a mobile client machine whose power management suspends network interfaces and CPU execution during sleep.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Decoupled Cloud Microservice (<code>cloud_bot.py</code>):</b> Created a standalone FastAPI microservice deployed to Render.com (<code>https://&lt;your-service&gt;.onrender.com</code>) that runs as an always-available cloud endpoint (within free-tier sleep/wake constraints).<br>
+  2. <b>Push-Based Memory Synchronization:</b> Equipped <code>Notifier.write_sync_snapshot()</code> with an automated HTTP push hook (<code>POST /sync-snapshot</code> with <code>X-Sync-Secret</code> authentication). Whenever the residential Mac crawler runs scheduled audits, it syncs structured attendance, exam logistics, and fee states directly to the cloud memory.<br>
+  3. <b>Telegram Webhook Architecture:</b> Registered Telegram Webhooks pointing to <code>/telegram</code>, enabling instant 0.05s response times to <code>/sync</code>, <code>/status</code>, <code>/schedule</code>, <code>/exam</code>, <code>/targets</code>, and <code>/fees</code> with 100% independence from whether the user's laptop is awake, sleeping, or powered off.
+</p>
+
+<h2>4.16 Discord HTTP Interactions & Native Slash Commands (Zero-Gateway Architecture)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Traditional Discord bots require a permanent WebSocket connection (Gateway), consuming RAM and crashing whenever server memory exceeds free-tier limits or connections jitter.
+</div>
+<p><b>Root Cause:</b> Standard Discord libraries (<code>discord.py</code>) maintain persistent full-duplex socket connections that keep containers active 24/7, incompatible with stateless cloud hosts.</p>
+<p><b>The Code Fix:</b>
+  1. <b>HTTP Interactions Endpoint (<code>POST /discord</code>):</b> Implemented pure HTTP Interaction handling in <code>cloud_bot.py</code>. Discord delivers interactions via HTTPS POST.<br>
+  2. <b>Cryptographic Ed25519 Verification:</b> Verified incoming Discord requests using public key cryptography (<code>X-Signature-Ed25519</code> + <code>X-Signature-Timestamp</code>) via <code>cryptography</code> and <code>pynacl</code> fallback.<br>
+  3. <b>Native Slash Commands:</b> Registered 7 slash commands (<code>/status</code>, <code>/schedule</code>, <code>/exam</code>, <code>/targets</code>, <code>/fees</code>, <code>/sync</code>, <code>/now</code>) globally and directly to the server guild for instant propagation with rich Discord embeds.
+</p>
+
+<h2>4.17 Two-Way Cloud Bridge & macOS OpenSSL CA Certificate Resolution</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Triggering <code>/now</code> from mobile needed to signal the user's MacBook to run an on-demand Playwright audit behind home NAT/firewalls. However, when <code>cloud_bridge.py</code> ran as a macOS LaunchAgent (<code>com.amizone.bridge.plist</code>), outbound heartbeats crashed with <code>[SSL: CERTIFICATE_VERIFY_FAILED] unable to get local issuer certificate</code>.
+</div>
+<p><b>Root Cause:</b> LaunchAgents execute in non-interactive system sessions that do not inherit user shell environment variables (such as <code>SSL_CERT_FILE</code>), leaving Python's OpenSSL engine without trusted root certificates.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Lightweight 15-Second Heartbeat Bridge (<code>cloud_bridge.py</code>):</b> An outbound daemon running under <code>com.amizone.bridge</code> polls Render every 15s. If a mobile user requests <code>/now</code>, Render dispatches a crawl task; the Mac executes <code>main.py</code>, pushes the fresh snapshot, and sends completion follow-ups.<br>
+  2. <b>System Root CA Binding:</b> Configured <code>get_ssl_context()</code> in <code>cloud_bridge.py</code> to explicitly load <code>/etc/ssl/cert.pem</code> into the SSL context, and injected <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code> into <code>com.amizone.bridge.plist</code>.
+</p>
+
+<h2>4.18 Phantom Course '0' Attendance Leak from Amizone Dashboard Tier Summary Table</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Scanning the Amizone Home dashboard generated false-alarm notifications claiming: <code>⚠️ Low Attendance: '0' is at 75.0% (Below threshold 78.0%)</code>, even when all actual enrolled courses had attendance exceeding 91%.
+</div>
+<p><b>Root Cause:</b> On the Amizone student home page, an attendance tier summary widget renders an HTML table:
+  <code>&lt;tr&gt;&lt;td&gt;Above 85%&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;/tr&gt;</code>,
+  <code>&lt;tr&gt;&lt;td&gt;75% to 85%&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;/tr&gt;</code>, and
+  <code>&lt;tr&gt;&lt;td&gt;Below 75%&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;/tr&gt;</code>.
+  In <code>analyzer.py</code>, <code>evaluate_attendance()</code> iterated over all table rows searching for percentage regex patterns (<code>\d+%</code>). When evaluating row <code>['75% to 85%', '0']</code>, it matched <code>75%</code>, assigned the course title to the adjacent cell (<code>'0'</code>), and triggered a low attendance alert because <code>0.0 &lt; 75.0 &lt; 78.0</code>.
+</p>
+<p><b>The Code Fix:</b>
+  1. <b>Summary Label Exclusion Filter:</b> In <code>evaluate_attendance()</code>, added strict guards discarding any candidate course title that is purely numeric (<code>course_title.isdigit()</code>), shorter than 3 characters, or contains summary keywords (<code>"above"</code>, <code>"below"</code>, <code>"between"</code>, <code>"summary"</code>, <code>"task"</code>).<br>
+  2. <b>Domain Object Isolation:</b> In <code>analyze_tab()</code>, when <code>parse_courses()</code> successfully parses structured course cards, low attendance alerts are derived <b>exclusively</b> from genuine <code>CourseRecord</code> instances with <code>total &gt; 0</code>.
+</p>
+
+<h2>4.19 Zero-Change Alert Suppression & Discord @everyone Mention Protection</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  The bot sent urgent notifications to Telegram and Discord with <code>@everyone</code> mentions titled <code>🚨 AMIZONE UPDATE DETECTED (0 change(s))</code>, accompanied by generic placeholder copy ("Academic status or examination alert requires your immediate attention").
+</div>
+<p><b>Root Cause:</b> In <code>notifier.py</code>, <code>send_discord_report()</code> and <code>send_telegram_report()</code> triggered push alerts whenever <code>is_all_clear</code> resolved to <code>False</code>. Because the phantom course <code>'0'</code> bug marked the scan urgent, push alerts were dispatched even when <code>deltas</code> was an empty list (<code>[]</code>). Furthermore, <code>send_telegram_change_alert()</code> lacked a guard verifying <code>if not deltas</code>.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Strict Non-Empty Delta Enforcement:</b> Refactored both <code>send_discord_change_alert()</code> and <code>send_telegram_change_alert()</code> to immediately return <code>False</code> if <code>not deltas</code>.<br>
+  2. <b>Deltas-Only Push Trigger:</b> Refactored dispatch logic so secondary event push alerts and <code>@everyone</code> mentions only execute when genuine, verified content diffs exist (<code>if deltas: ...</code>).
+</p>
+
+<h2>4.20 Local Process Concurrency Collisions, Browser Profile Lock, & False Outage Alarms</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  At 8:00 PM, Discord received an urgent alert: <code>@everyone ⚠️ Amizone Portal is Down (Portal crawl paused: BrowserType.launch_persistent_context: Opening in existing browser session...)</code>, followed immediately by a second update alert.
+</div>
+<p><b>Root Cause:</b> <code>com.amizone.auditor.plist</code> was configured to run automatically at 8:00 PM. Simultaneously, an on-demand audit command or bridge trigger ran on the Mac. Both processes attempted to launch Playwright Chromium using the same persistent user data directory (<code>browser_profile/</code>). Playwright threw an exclusive file lock collision exception. In <code>main.py</code>, the crawler error handler caught this exception and erroneously called <code>send_discord_status_alert()</code>, mistaking a local process collision for Amizone server downtime.</p>
+<p><b>The Code Fix:</b>
+  1. <b>POSIX Kernel File Locking (<code>ProcessLock</code>):</b> Implemented kernel-level mutual exclusion in <code>main.py</code> using <code>fcntl.flock(fd, LOCK_EX | LOCK_NB)</code> on <code>.crawl.lock</code>. When an audit is in progress, overlapping background runs cleanly log an informative message and exit without error or browser collision.<br>
+  2. <b>Outage Alert Decoupling:</b> Removed status alert dispatching from local crawler exception blocks. <code>send_discord_status_alert()</code> is now triggered strictly by the HTTP pre-flight health probe (<code>check_portal_health()</code>), ensuring local errors never ping <code>@everyone</code>.
+</p>
+
+<h2>4.21 SQLite Multi-Process Concurrency Resilience & Safe Audit State Persistence</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  On-demand crawl dispatches occasionally failed after 88 seconds with: <code>⚠️ Live Crawl Failed (88.0s) — File "notifier.py", line 692, in dispatch: self.db.set_state("last_audit_time", ...)</code> due to an unhandled <code>sqlite3.OperationalError: database is locked</code>.
+</div>
+<p><b>Root Cause:</b> When multiple processes (such as <code>cloud_bridge.py</code>, <code>telegram_bot.py</code>, or scheduled <code>main.py</code>) accessed <code>amizone_tabs.db</code> concurrently, SQLite's busy timeout was exceeded during write transactions. Line 692 in <code>notifier.py</code> was unprotected by exception handling, causing an entire audit routine to abort despite all DOM data being successfully scraped.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Extended Busy Timeout & Exponential Backoff Retries:</b> In <code>db.py</code>, set <code>PRAGMA busy_timeout=30000;</code> (30 seconds) and added 5-attempt retry loops with exponential backoff (0.5s, 1.0s, 1.5s, 2.0s, 2.5s) to <code>set_state()</code>, <code>upsert_tab()</code>, and <code>upsert_course()</code>.<br>
+  2. <b>Safe Audit State Persistence:</b> Wrapped <code>self.db.set_state("last_audit_time", ...)</code> and <code>self.write_sync_snapshot()</code> inside a dedicated <code>try/except</code> block in <code>notifier.py</code>, guaranteeing that a transient database lock can never fail or abort a completed audit.
+</p>
+
+<h2>4.22 Fast Quick Scan (/quick) vs Deep Audit (/now) Architectural Partitioning</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Executing a full 10-tab audit on every mobile command consumed 18–88 seconds of crawler time, placing unnecessary load on the user's laptop and delaying instant attendance checks.
+</div>
+<p><b>Root Cause:</b> Previously, only a single monolithic <code>crawl_all()</code> routine existed, visiting all sidebar tabs (Courses, Faculty, Result, Exam Schedule, Fees) regardless of whether the user simply wanted an instant attendance check.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Fast Home-Only Scan (<code>--home-only</code> / <code>/quick</code>):</b> Extracted attendance counters, percentages, and today's/tomorrow's timetable from the primary dashboard page in a single ~4-second hop, immediately releasing browser resources.<br>
+  2. <b>Selective Memory Merging (<code>write_sync_snapshot()</code>):</b> When a quick scan completes, <code>sync_snapshot.json</code> updates live attendance and schedules while preserving previously audited examination dates, venues, and internal assessment marks from cache.
+</p>
+
+<h2>4.23 Midnight Calendar Date Rollover & Empty Event Noise Filtering</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  At 12:00 AM, the bot dispatched an urgent notification with <code>@everyone</code> titled <code>🚨 AMIZONE UPDATE DETECTED (4 change(s))</code> with lines: <code>November 25, 2026</code>, <code>No events to display</code>, <code>No Happening exists for you.</code>, and <code>Tuesday</code>.
+</div>
+<p><b>Root Cause:</b> When midnight strikes, Amizone's calendar and timetable widgets roll over the date and weekday. In <code>analyzer.py</code>, <code>difflib.ndiff</code> detected these new strings and treated the midnight date rollover as a genuine portal update. Furthermore, empty calendar placeholder messages ("No Happening exists for you") were mistakenly flagged as new notices.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Diff Line Noise Classifier (<code>is_ignorable_diff_line</code>):</b> Implemented in <code>ContentAnalyzer</code> to discard dates (regex for month names, timestamps, standard date formats), days of the week, single-digit counters, and empty-state placeholder strings (<code>"no events to display"</code>, <code>"no happening exists"</code>).<br>
+  2. <b>True Content Change Gate:</b> In <code>analyze_tab()</code>, if all added diff lines are classified as noise, the tab status is automatically reverted to <code>UNCHANGED</code>, ensuring the bot remains completely silent across midnight date transitions.
+</p>
+
+<h2>4.24 Cross-Platform Rich Markup Formatting (Telegram HTML vs Discord Markdown)</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Discord change alert embeds leaked raw, unrendered HTML tags: <code>• &lt;b&gt;Home / Dashboard:&lt;/b&gt; ...</code> and <code>• &lt;b&gt;&lt;code&gt;CSIT248&lt;/code&gt;&lt;/b&gt;: Attendance updated ...</code>.
+</div>
+<p><b>Root Cause:</b> <code>deltas</code> strings were originally formatted exclusively for Telegram using HTML tags (<code>&lt;b&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;a&gt;</code>). When these delta strings were pushed into Discord webhook payloads, Discord's Markdown parser displayed the raw HTML tags as literal text.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Bidirectional Markup Transformer (<code>html_to_discord_markdown</code>):</b> In <code>notifier.py</code>, created a converter that transforms <code>&lt;b&gt;...&lt;/b&gt;</code> into <code>**...**</code>, <code>&lt;code&gt;...&lt;/code&gt;</code> into <code>`...`</code>, <code>&lt;i&gt;...&lt;/i&gt;</code> into <code>*...*</code>, and <code>&lt;a href="..."&gt;...&lt;/a&gt;</code> into <code>[...](...)</code>.<br>
+  2. <b>Isolated Platform Dispatch:</b> Both <code>send_discord_report()</code> and <code>send_discord_change_alert()</code> now transform delta entries through <code>html_to_discord_markdown()</code> prior to constructing embeds.
+</p>
+
+<h2>4.25 Stale Exam Countdowns &amp; Midnight Snapshot Schedule Drift</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  When <code>sync_snapshot.json</code> was captured prior to midnight or via a fast <code>--home-only</code> scan, static integer fields like <code>days_until: 1</code> and <code>schedule.today.date: "Tuesday, 24 Nov"</code> became off by one calendar day once midnight passed.
+</div>
+<p><b>Root Cause:</b> Cached JSON stores fixed integers computed at crawl time. Waiting until the next scheduled <code>launchd</code> sweep meant UI widgets reading the snapshot directly displayed yesterday's timetable or an outdated exam countdown.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Live Calendar &amp; Second-Precision Recalculation:</b> In <code>AmizoneMenuBar.swift</code>, <code>ExamItem.liveDaysUntil(referenceDate:)</code> and <code>examStartDate()</code> parse <code>dd/MM/yyyy HH:mm</code> dynamically against the Mac's live clock every second.<br>
+  2. <b>Smart Timetable Date Promotion:</b> <code>timetableTabSection</code> compares <code>snapshot.schedule.tomorrow.date</code> against the live calendar date and automatically promotes tomorrow's classes to the <b>TODAY</b> card across midnight, while overlaying any exams scheduled for that day.
+</p>
+
+<h2>4.26 Circular Ring Stroke Caps &amp; Dynamic NSPopover Sizing</h2>
+<div class="callout callout-danger">
+  <div class="callout-title">The Problem</div>
+  Early horizontal bars suffered from misaligned safe-skip capsules and crowded columns; additionally, adding segmented tabs caused <code>NSPopover</code> to risk clipping header or footer edges when height changed between views.
+</div>
+<p><b>Root Cause:</b> Variable-width HStack labels shifted neighboring capsules left or right, while standard <code>NSHostingController</code> without explicit sizing options cached the initial popover frame height.</p>
+<p><b>The Code Fix:</b>
+  1. <b>Amizone Circular Rings:</b> Replaced horizontal bars with <code>50×50pt</code> SwiftUI <code>Circle().trim(...)</code> rings using flat <code>.butt</code> stroke caps rotated <code>-90°</code> with 2-decimal tabular percentages inside, paired with fixed-width columns and alternating row tinting.<br>
+  2. <b>Auto-Sizing Popover Controller:</b> Enabled <code>hostingController.sizingOptions = .preferredContentSize</code> alongside <code>.fixedSize(horizontal: false, vertical: true)</code> so switching between <b>Overview</b>, <b>Timetable</b>, and <b>Exams</b> smoothly resizes the macOS popover frame with zero clipping.
+</p>
+
+<h2>4.27 Campus Holidays Showing Company Placement Names (<code>_extract_month_holidays</code>)</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>The Web/PWA Timetable tab displayed company-like placement names (e.g. <code>EID Parry (India) Ltd</code>, <code>HeidelbergCement India Ltd</code>) under <i>Campus Holidays</i> while the Mac Menu Bar showed none.</div>
+<p><b>Root Cause:</b> The Swift view filtered <code>holidays</code> with <code>$0.isCurrentMonth ?? true</code>, whereas <code>_extract_month_holidays()</code> in <code>cloud_bot.py</code> read raw <code>holidays</code> entries without checking <code>is_current_month: false</code>.</p>
+<p><b>Fix &amp; Verification (<code>43118ff</code>):</b> Updated <code>_extract_month_holidays()</code> to skip entries where <code>h.get("is_current_month") is False</code>. Verified <code>payload["holidays"]["items"] == []</code> against the live snapshot and added regression coverage.</p>
+
+<h2>4.28 Spurious Yellow Low-Buffer Warning on 100% Attendance</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>Courses at <code>100.00%</code> attendance (such as Japanese <code>7/7</code> with only <code>+1 safe</code> margin) rendered an amber warning ring and badge despite zero risk of debarment.</div>
+<p><b>Root Cause:</b> Both <code>cloud_bot.py</code> and <code>AmizoneMenuBar.swift</code> applied a secondary warning state when <code>pct &gt;= threshold</code> and safe-skip buffer was small, conflating small class counts with low percentage.</p>
+<p><b>Fix &amp; Verification (<code>3aa4164</code>):</b> Removed the low-buffer warning branch so any course meeting <code>greenThreshold</code> renders safe green across both surfaces; verified visually on Overview cards.</p>
+
+<h2>4.29 Attendance Ring Precision Regression (1 vs. 2 Decimals)</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>Early motion Step 1 formatting rounded circular ring percentages to 1 decimal (<code>93.8%</code> instead of baseline <code>93.75%</code>, <code>91.7%</code> vs. <code>91.67%</code>).</div>
+<p><b>Root Cause:</b> Initial count-up tween formatting defaulted to <code>toFixed(1)</code> / <code>decimals: 1</code> inside the compact <code>50px</code> SVG/SwiftUI ring.</p>
+<p><b>Fix &amp; Verification (<code>33da7c1</code>):</b> Restored <code>toFixed(2)</code> and <code>decimals: 2</code> alongside slightly compact ring label sizing (<code>8.8px</code> CSS, <code>9.2pt</code> SwiftUI); Playwright &amp; preview renders verified exact match (<code>100.00%, 93.75%, 91.67%, 92.19%, 93.33%</code>).</p>
+
+<h2>4.30 Light-Theme WCAG AA Small-Text Contrast Failures</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>In the initial Study Cockpit light palette, muted helper text, safe green labels, and amber warning text failed the <code>4.5:1</code> small-text WCAG AA contrast ratio on light surfaces.</div>
+<p><b>Root Cause:</b> Light-mode semantic ink tokens reused high-saturation dark-theme hues against <code>#FFFFFF</code> and <code>#EEF2F8</code> backgrounds.</p>
+<p><b>Fix &amp; Verification (<code>fb4f3d6</code>):</b> Measured exact relative luminance ratios in Python and darkened the tokens across both <code>cloud_bot.py</code> and <code>AmizoneMenuBar.swift</code> to <code>text-muted: #526075</code>, <code>safe-text: #166534</code>, and <code>warn-text: #92400E</code>, bringing every card/pill pairing ≥4.5:1.</p>
+
+<h2>4.31 Verification-Script Bugs Misattributed During Motion Testing</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div><code>verify_motion_step4.py</code> failed intermittently on three assertions (stale <code>examsNextCd</code> tick, JSON serialization error on <code>Request</code>, and ring mismatch in <code>demo_urgent</code>), initially looking like app regressions.</div>
+<p><b>Root Cause:</b> Pure test harness bugs—never app logic bugs: (1) a fixed <code>1200ms</code> sleep straddled the <code>1s</code> timer boundary; (2) Playwright <code>page.route</code> passed <code>(route, request)</code> into a helper whose 2nd default parameter expected the payload dict; (3) reading ring text at <code>200ms</code> caught the <code>720ms</code> count-up mid-animation.</p>
+<p><b>Fix &amp; Verification:</b> Updated only the scratch Playwright test script to use <code>wait_for_function</code>, a factory closure for routes, and an <code>850ms</code> animation settle wait; zero application lines were changed before all assertions passed.</p>
+
+<h2>4.32 Git-Tracked Runtime Artifacts (<code>dashboard.html</code> &amp; <code>sync_snapshot.json</code>)</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>Adding <code>dashboard.html</code> and <code>sync_snapshot.json</code> to <code>.gitignore</code> did not stop <code>git status</code> from showing edits after audits ran.</div>
+<p><b>Root Cause:</b> Git tracks already-indexed files even when matched by <code>.gitignore</code> rules.</p>
+<p><b>Fix &amp; Verification (<code>b12793b</code>):</b> Executed <code>git rm --cached dashboard.html</code> so generated local dashboards stay untracked. Intentionally kept <code>sync_snapshot.json</code> tracked in Git so Render cold-starts always boot with a valid seed snapshot (never committed during routine feature branches).</p>
+
+<h2>4.33 Mobile Widget Staying Stale Across Local Feature Branch Work</h2>
+<div class="callout callout-danger"><div class="callout-title">The Problem</div>After fixes (such as holiday filtering in <code>43118ff</code>) passed locally, the Android PWA still displayed old company-name holidays.</div>
+<p><b>Root Cause:</b> Render auto-deploys exclusively from <code>origin/main</code> (then at <code>fb4f3d6</code>), whereas work lived only on the unmerged local <code>feat/motion</code> branch (<code>/widget</code> already returned <code>Cache-Control: no-store</code> with no Service Worker).</p>
+<p><b>Fix &amp; Verification:</b> Fast-forwarded <code>main</code> cleanly to <code>ad3d8d5</code> (<code>git merge --ff-only feat/motion</code>), pushed <code>origin/main</code>, and confirmed Render container restart via <code>/health</code> (<code>uptime_seconds</code> reset from <code>4559.2s</code> to <code>80.1s</code>).</p>
+
+<!-- END: 04_edge_cases.html -->
+<!-- START: 05_api_reference.html -->
+<!-- SECTION 5: COMPLETE METHOD, CLASS & CONFIGURATION REFERENCE -->
+<h1 class="chapter-start">Section 5: Complete Method, Class & Configuration Reference</h1>
+
+<h2>5.1 Class & Method Specifications</h2>
+
+<h3>1. <code>AmizoneCrawler</code> (<code>crawler.py</code>)</h3>
+<p>Drives headless Chromium automation, authentication, and tab traversal.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Method / Signature</th>
+      <th style="width: 20%;">Return Type</th>
+      <th style="width: 55%;">Description, Arguments & Error Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>__init__(portal_url, username, password, ...)</code></td>
+      <td><code>None</code></td>
+      <td>Initializes crawler instance with timeout parameters (default login 30s, tab 25s, settle delay 2.5s). Accepts credentials and debug flags.</td>
+    </tr>
+    <tr>
+      <td><code>crawl_all_tabs(priority_only, home_only=False)</code></td>
+      <td><code>List[Dict[str, Any]]</code></td>
+      <td>Primary scraping loop. Launches Playwright Chromium, performs login, dismisses dialogs, visits prioritized tabs (or stops at Home if <code>home_only=True</code>), extracts raw DOM and timetable data, and guarantees browser closure in a <code>finally</code> block.</td>
+    </tr>
+    <tr>
+      <td><code>_login(page)</code></td>
+      <td><code>bool</code></td>
+      <td>Fills username and password, clicks login button, waits for navigation to <code>/Home</code>, and triggers the anti-modal suppression loop.</td>
+    </tr>
+    <tr>
+      <td><code>_dismiss_modals(page)</code></td>
+      <td><code>None</code></td>
+      <td>Aggressive 4-tier modal killer: clicks close buttons, presses Escape, injects DOM removal scripts for <code>.modal</code> and <code>.modal-backdrop</code>, and unfreezes body scrolling.</td>
+    </tr>
+    <tr>
+      <td><code>_extract_timetable(page)</code></td>
+      <td><code>Dict[str, Any]</code></td>
+      <td>Queries the <code>.my-classes</code> dashboard widget, extracts today's scheduled classes, clicks the next-day button (<code>▶</code>), and captures tomorrow's lectures.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2. <code>ContentAnalyzer</code> (<code>analyzer.py</code>)</h3>
+<p>Performs text sanitization, diff calculation, attendance modeling, and triage rule evaluation.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Method / Signature</th>
+      <th style="width: 20%;">Return Type</th>
+      <th style="width: 55%;">Description, Arguments & Error Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>clean_html_content(raw_html)</code></td>
+      <td><code>str</code></td>
+      <td>Strips <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, navigation menus, and footers using BeautifulSoup4. Produces deterministic, normalized visible text.</td>
+    </tr>
+    <tr>
+      <td><code>audit_tab(tab_name, url, html, prev, ...)</code></td>
+      <td><code>TabAuditResult</code></td>
+      <td>Cleans content, computes SHA-256 hash, runs unified diff against previous database snapshot, parses structured course records, and evaluates triage rules.</td>
+    </tr>
+    <tr>
+      <td><code>parse_courses(clean_text)</code></td>
+      <td><code>List[CourseRecord]</code></td>
+      <td>Parses academic courses, attendance counts (attended/total), percentages, and internal assessment marks. Computes external theory grade targets.</td>
+    </tr>
+    <tr>
+      <td><code>parse_exam_schedule(clean_text)</code></td>
+      <td><code>List[ExamRecord]</code></td>
+      <td>Extracts examination dates, course codes, paper titles, timings, dynamic countdown status, and parses comprehensive seating & venue allocations (Block, Floor, Room, Seat, Campus Entry Gate) via multi-token regex.</td>
+    </tr>
+    <tr>
+      <td><code>evaluate_fees(clean_text, new_lines, ...)</code></td>
+      <td><code>List[str]</code></td>
+      <td>Evaluates fee notices using regex word boundaries (<code>\b(?:due|unpaid|late fee)\b</code>) while ignoring third-party payment provider marketing text.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3. <code>Database</code> (<code>db.py</code>)</h3>
+<p>Manages SQLite storage in Write-Ahead Logging (WAL) mode.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Method / Signature</th>
+      <th style="width: 20%;">Return Type</th>
+      <th style="width: 55%;">Description, Arguments & Error Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>__init__(db_path)</code></td>
+      <td><code>None</code></td>
+      <td>Initializes SQLite database and invokes schema creation. Default path: <code>amizone_tabs.db</code>.</td>
+    </tr>
+    <tr>
+      <td><code>_get_connection()</code></td>
+      <td><code>sqlite3.Connection</code></td>
+      <td>Creates connection with 30s timeout, row factory enabled, <code>PRAGMA journal_mode=WAL;</code>, and <code>PRAGMA busy_timeout=30000;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>upsert_tab(name, url, hash, text)</code></td>
+      <td><code>None</code></td>
+      <td>Inserts or updates tab snapshot with SHA-256 fingerprint, clean text, UTC timestamp, and 5-attempt retry loop on locks.</td>
+    </tr>
+    <tr>
+      <td><code>upsert_course(code, name, att, tot, ...)</code></td>
+      <td><code>None</code></td>
+      <td>Stores course attendance figures and internal assessment scores with 5-attempt exponential backoff retry loop.</td>
+    </tr>
+    <tr>
+      <td><code>get_state(key) / set_state(key, val)</code></td>
+      <td><code>Optional[str] / None</code></td>
+      <td>Key-value store in <code>bot_state</code> table for tracking update IDs, latest schedule JSON, and last audit times with lock resilience.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4. <code>Notifier</code> (<code>notifier.py</code>)</h3>
+<p>Multi-channel executive briefing engine formatting outputs for Telegram, Discord, Apple Notes, and HTML.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Method / Signature</th>
+      <th style="width: 20%;">Return Type</th>
+      <th style="width: 55%;">Description, Arguments & Error Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>format_telegram_report(results)</code></td>
+      <td><code>str</code></td>
+      <td>Builds compact Telegram HTML dashboard adhering strictly to ≤25 character column widths inside <code>&lt;blockquote expandable&gt;&lt;code&gt;...&lt;/code&gt;&lt;/blockquote&gt;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>send_telegram_report(text, ...)</code></td>
+      <td><code>bool</code></td>
+      <td>Updates pinned Telegram message in-place using <code>editMessageText</code>; falls back to <code>sendMessage</code> on first run or message invalidation.</td>
+    </tr>
+    <tr>
+      <td><code>format_discord_embeds(results)</code></td>
+      <td><code>List[Dict[str, Any]]</code></td>
+      <td>Constructs Discord rich embeds with dynamic color bars (Green #22c55e, Amber #f59e0b, Red #ef4444) and attendance pill fields.</td>
+    </tr>
+    <tr>
+      <td><code>compute_safe_skips(att, tot, short)</code></td>
+      <td><code>str</code></td>
+      <td>Computes exact safe skips buffer maintaining ≥78% safety target: <code>floor((att - 0.78 * tot) / 0.78)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>extract_pending_classes(sched, courses)</code></td>
+      <td><code>List[str]</code></td>
+      <td>Cross-references held classes today against attendance counts to detect lectures held but not yet marked by faculty.</td>
+    </tr>
+    <tr>
+      <td><code>send_discord_change_alert(deltas)</code></td>
+      <td><code>bool</code></td>
+      <td>Dispatches push notification with <code>@everyone</code> mention to Discord webhook only when <code>deltas</code> is strictly non-empty.</td>
+    </tr>
+    <tr>
+      <td><code>send_telegram_change_alert(deltas)</code></td>
+      <td><code>bool</code></td>
+      <td>Dispatches urgent audio push alert to Telegram chat only when <code>deltas</code> is strictly non-empty.</td>
+    </tr>
+    <tr>
+      <td><code>write_sync_snapshot(results)</code></td>
+      <td><code>None</code></td>
+      <td>Exports lightweight <code>sync_snapshot.json</code> and pushes to cloud assistant. Selectively merges live attendance while preserving cached exams and internals.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>5. <code>AmizoneTelegramAssistant</code> (<code>telegram_bot.py</code>)</h3>
+<p>Two-way interactive assistant daemon servicing student commands via long-polling.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Method / Signature</th>
+      <th style="width: 20%;">Return Type</th>
+      <th style="width: 55%;">Description, Arguments & Error Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>poll_updates(max_iterations)</code></td>
+      <td><code>None</code></td>
+      <td>Snappy long-polling loop with <code>timeout=5</code> and macOS system SSL context. Dispatches incoming commands in &lt;200ms.</td>
+    </tr>
+    <tr>
+      <td><code>handle_status(msg_id)</code></td>
+      <td><code>None</code></td>
+      <td>Queries local SQLite database and returns instant snapshot of attendance percentages and internal marks in 0.1s.</td>
+    </tr>
+    <tr>
+      <td><code>handle_schedule(msg_id)</code></td>
+      <td><code>None</code></td>
+      <td>Exam-aware daily schedule formatter. Combines class timetable with active examination datesheet for today and tomorrow.</td>
+    </tr>
+    <tr>
+      <td><code>handle_exam(msg_id)</code></td>
+      <td><code>None</code></td>
+      <td>Extracts examination datesheet, paper timings (12h format), dynamic countdowns, and scannable venue/seating allocations (Block, Floor, Room, Gate) with 1-tap inline buttons.</td>
+    </tr>
+    <tr>
+      <td><code>handle_targets(msg_id)</code></td>
+      <td><code>None</code></td>
+      <td>Calculates exact external theory exam marks needed out of external max to secure A+ (90+), A (80+), and B+ (70+). Prioritizes upcoming exams and flags impossible or high-difficulty (🔥) papers.</td>
+    </tr>
+    <tr>
+      <td><code>handle_fees(msg_id)</code></td>
+      <td><code>None</code></td>
+      <td>Checks Home dashboard header ("No Fee Due") and Fee Details ledger, outputting a 3-line status card with dynamic semester resolution.</td>
+    </tr>
+    <tr>
+      <td><code>handle_now(msg_id)</code></td>
+      <td><code>None</code></td>
+      <td>Spawns background worker thread to run on-demand live portal crawl, editing initial message in-place upon completion with elapsed time.</td>
+    </tr>
+    <tr>
+      <td><code>edit_message(msg_id, text, ...)</code></td>
+      <td><code>bool</code></td>
+      <td>Mutates an existing Telegram message in-place via <code>editMessageText</code> with optional inline keyboard buttons.</td>
+    </tr>
+    <tr>
+      <td><code>answer_callback_query(cb_id, text)</code></td>
+      <td><code>bool</code></td>
+      <td>Acknowledges Telegram inline keyboard button presses to stop the client loading spinner and trigger immediate actions.</td>
+    </tr>
+    <tr>
+      <td><code>format_clean_venue(raw_seating)</code></td>
+      <td><code>Tuple[str, Optional[str]]</code></td>
+      <td>Parses messy Amizone venue strings via regex into clean scannable location (<code>Block I2, 4th Floor, Room 405</code>) and entry gate (<code>Gate 2</code>).</td>
+    </tr>
+    <tr>
+      <td><code>get_cache_freshness()</code></td>
+      <td><code>str</code></td>
+      <td>Computes human-readable relative cache age (e.g. <code>Synced 14m ago</code>) against SQLite database timestamps.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>6. Telegram Assistant Command Reference</h3>
+<p>The interactive copilot exposes eight dedicated slash commands registered with the Telegram Bot API:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 18%;">Command</th>
+      <th style="width: 20%;">Aliases</th>
+      <th style="width: 12%;">Latency</th>
+      <th style="width: 50%;">Response Payload & Behavioral Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>/status</code></td>
+      <td><code>/att, /attendance</code></td>
+      <td>&lt;0.1s</td>
+      <td>Instant snapshot of all course attendance counts, percentages, safe skip buffers, and internal marks from SQLite.</td>
+    </tr>
+    <tr>
+      <td><code>/schedule</code></td>
+      <td><code>/timetable, /today, /tomorrow</code></td>
+      <td>&lt;0.1s</td>
+      <td>Today's and tomorrow's scheduled lectures, timings, and classroom numbers with course alias decoding.</td>
+    </tr>
+    <tr>
+      <td><code>/exam</code></td>
+      <td><code>/exams, /datesheet, /venue</code></td>
+      <td>&lt;0.1s</td>
+      <td>Full examination datesheet, start times, countdown badges (TODAY / TOMORROW / In N days), and exact physical venue (Block, Floor, Room, Gate). Completed exams folded into expandable code block.</td>
+    </tr>
+    <tr>
+      <td><code>/targets</code></td>
+      <td><code>/target</code></td>
+      <td>&lt;0.1s</td>
+      <td>Reverse grade calculator displaying minimum marks required on external theory paper for A+ (90%), A (80%), and B+ (70%).</td>
+    </tr>
+    <tr>
+      <td><code>/fees</code></td>
+      <td><code>/fee, /dues, /bill</code></td>
+      <td>&lt;0.1s</td>
+      <td>Checks Home dashboard header ("No Fee Due") and Fee Details ledger, reporting payment options and clearing status.</td>
+    </tr>
+    <tr>
+      <td><code>/predict &lt;code&gt; &lt;k&gt;</code></td>
+      <td><code>/calc</code></td>
+      <td>&lt;0.1s</td>
+      <td>Simulates attendance percentage drop if student misses <code>k</code> future lectures in course <code>code</code>.</td>
+    </tr>
+    <tr>
+      <td><code>/now</code></td>
+      <td><code>/sync, /crawl, /audit</code></td>
+      <td>~15s</td>
+      <td>Spawns an asynchronous background thread executing a live Playwright audit against Amizone, updating SQLite and pinned dashboard.</td>
+    </tr>
+    <tr>
+      <td><code>/help</code></td>
+      <td><code>/start</code></td>
+      <td>&lt;0.1s</td>
+      <td>Displays full command reference, syntax examples, and academic safety guidelines.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5.2 Configuration Reference (<code>config.yaml</code>)</h2>
+<p>Every operational behavior of AmizoneAuditor is controlled via <code>config.yaml</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 28%;">Configuration Key</th>
+      <th style="width: 14%;">Default Value</th>
+      <th style="width: 58%;">Functional Description & Tuning Recommendations</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>portal.url</code></td>
+      <td><code>"https://s.amizone.net/"</code></td>
+      <td>The target Amizone portal root URL.</td>
+    </tr>
+    <tr>
+      <td><code>portal.login_timeout_ms</code></td>
+      <td><code>30000</code></td>
+      <td>Timeout for credential submission and initial ASP.NET session redirect.</td>
+    </tr>
+    <tr>
+      <td><code>portal.page_settle_wait_ms</code></td>
+      <td><code>2500</code></td>
+      <td>Gentle delay between tab transitions to prevent ASP.NET session invalidation.</td>
+    </tr>
+    <tr>
+      <td><code>rules.attendance_threshold</code></td>
+      <td><code>78.0</code></td>
+      <td>Buffer threshold. Alerts trigger if attendance falls below 78% (safely above Amity's 75% debarment limit).</td>
+    </tr>
+    <tr>
+      <td><code>rules.focus_priority_tabs_only</code></td>
+      <td><code>true</code></td>
+      <td>When enabled, audits only priority tabs for lightning-fast 15-second execution.</td>
+    </tr>
+    <tr>
+      <td><code>rules.priority_tabs</code></td>
+      <td><code>[Home, My Courses, ...]</code></td>
+      <td>List of high-value tabs audited every run (Home, My Courses, My Faculty, Exam Schedule, Fee Details).</td>
+    </tr>
+    <tr>
+      <td><code>notifications.telegram.chat_id</code></td>
+      <td><code>"9180****96"</code></td>
+      <td>Authorized student Telegram Chat ID (masked here). The bot strictly ignores messages from all other chat IDs.</td>
+    </tr>
+    <tr>
+      <td><code>notifications.edit_in_place_dashboard</code></td>
+      <td><code>true</code></td>
+      <td>Updates the pinned Telegram summary in-place via <code>editMessageText</code> to eliminate notification noise.</td>
+    </tr>
+    <tr>
+      <td><code>course_aliases</code></td>
+      <td><code>{CSIT247: "Java", ...}</code></td>
+      <td>Dictionary mapping bulky academic codes to clean readable names in tables and notifications.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5.3 macOS LaunchAgent Plist Specifications</h2>
+<p>AmizoneAuditor is driven by two independent macOS <code>launchd</code> user agents installed under <code>~/Library/LaunchAgents/</code>:</p>
+
+<h3>1. <code>com.amizone.auditor.plist</code> (Scheduled Scraper)</h3>
+<ul>
+  <li><b>Execution Cadence:</b> Configured with four daily <code>StartCalendarInterval</code> dictionaries corresponding to student schedule milestones: <code>12:00 AM</code>, <code>6:00 AM</code>, <code>12:00 PM</code>, and <code>6:00 PM</code>.</li>
+  <li><b>Sleep/Wake Integration:</b> If the MacBook is asleep at scheduled time, <code>launchd</code> triggers the audit immediately upon lid open. Combined with the network debounce guard, it never crashes.</li>
+  <li><b>Resource Impact:</b> The scheduled scraper process exits immediately after each audit, consuming <b>0 MB RAM</b> between runs; persistent services (<code>cloud_bridge.py</code> daemon ~23 MB RSS and live <code>AmizoneMenuBar</code> UI ~126 MB RSS—approximate figures measured on the author's Mac via <code>ps</code>) stay cleanly separated.</li>
+</ul>
+
+<h3>2. <code>com.amizone.bot.plist</code> (Interactive Assistant Daemon)</h3>
+<ul>
+  <li><b>KeepAlive:</b> Set to <code>&lt;true/&gt;</code>. macOS ensures the interactive Telegram bot restarts automatically if terminated or if the machine restarts.</li>
+  <li><b>Environment Variables:</b> Explicitly sets <code>PYTHONUNBUFFERED=1</code> and <code>SSL_CERT_FILE=/etc/ssl/cert.pem</code>, ensuring real-time logging and secure outbound TLS verification.</li>
+  <li><b>Resource Footprint:</b> Lightweight persistent Python polling process when loaded (comparable to ~23 MB RSS measured for <code>cloud_bridge.py</code> on the author's Mac).</li>
+</ul>
+
+<h2>5.4 Native macOS Menu Bar Widget &amp; Cloud PWA Endpoints</h2>
+<p><code>AmizoneMenuBar.app</code> (<code>LSUIElement=true</code>) reads <code>sync_snapshot.json</code> locally in zero milliseconds and renders an adaptive system-theme glass popover (<code>.regularMaterial</code> outer container + mostly opaque cards, falling back to solid surfaces under <code>accessibilityReduceTransparency</code>). In parallel, <code>cloud_bot.py</code> serves the matching browser/Android PWA under <code>/widget</code> (and JSON endpoints guarded by <code>SYNC_SECRET</code>).</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 28%;">Component / Endpoint</th>
+      <th style="width: 24%;">Module Role</th>
+      <th style="width: 48%;">Functionality, Auth &amp; CLI Flags</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>AuditorWidgetModel</code></td>
+      <td>Reactive State Store</td>
+      <td>Watches <code>sync_snapshot.json</code> modification timestamps every 5s, ticks live countdowns every 1s, manages <code>simOffsets</code> for in-memory What-If class simulations, drives Step 1–6 motion phases, and triggers <code>main.py</code> crawls asynchronously via <code>Process</code>.</td>
+    </tr>
+    <tr>
+      <td><code>PopoverWidgetView</code></td>
+      <td>SwiftUI Container (460pt)</td>
+      <td>Hosts header quick-action pills (<code>Quick</code>, <code>Full</code>), sliding pill tabs across <b>5 tabs</b> (<code>Overview | Timetable | Marks | Exams | Fees</code>), adaptive light/dark theme tokens (forced dark mode removed), circular rings with What-If steppers, and bottom workspace shortcuts.</td>
+    </tr>
+    <tr>
+      <td><code>MenuBarDelegate</code></td>
+      <td>AppKit Lifecycle &amp; Tray</td>
+      <td>Configures <code>NSStatusBar.system.statusItem</code> and <code>NSPopover</code> (<code>preferredContentSize</code>) with global mouse-down auto-dismissal, plus lid-open catch-up listeners.</td>
+    </tr>
+    <tr>
+      <td>Launch &amp; Preview Flags</td>
+      <td>CLI &amp; Display-Only Demos</td>
+      <td><code>--render-preview &lt;png&gt;</code> paired with <code>--tab</code>, <code>--scheme &lt;dark|light&gt;</code>, <code>--wallpaper &lt;default|light|dark|busy&gt;</code>, and <code>--reduce-transparency</code>; display-only demo modes <code>--demo-urgent</code>, <code>--demo-sync &lt;loading|success|error&gt;</code>, and <code>--demo-now</code> (plus <code>--project-dir</code>).</td>
+    </tr>
+    <tr>
+      <td><code>/widget</code>, <code>/api/widget</code>, <code>/api/widget/trigger</code></td>
+      <td>Protected Cloud PWA &amp; API</td>
+      <td>All three routes enforce <code>_verify_widget_secret()</code> matching <code>SYNC_SECRET</code> (HTTP <code>403</code> if missing or invalid). Only the 4 static PNG icons under <code>/widget/{icon_name}</code> (plus public manifest metadata) are unauthenticated.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- END: 05_api_reference.html -->
+<!-- START: 06_code_deep_dives.html -->
+<!-- SECTION 6: DEEP-DIVE CODE WALKTHROUGH OF CRITICAL ALGORITHMS -->
+<h1 class="chapter-start">Section 6: Deep-Dive Code Walkthrough of Critical Algorithms</h1>
+
+<div class="callout callout-info">
+  <div class="callout-title">Core Logic Invariance Note</div>
+  These walkthroughs describe the core scraping, diffing, attendance math, grade target, and venue parsing logic—all unchanged by the v3.5 Study Cockpit UI redesign, motion layer, and glass popover work.
+</div>
+
+<p>
+  This section presents line-by-line analyses of the core algorithms across the <b>AmizoneAuditor</b> codebase:
+</p>
+
+<h2>6.1 Algorithm 1: MacBook Sleep-Wake Network Debounce Guard</h2>
+<p>
+  <b>File:</b> <code>main.py</code> (Lines 220–245)<br>
+  <b>Objective:</b> Prevents premature Playwright socket failure when a MacBook opens its lid by awaiting active Wi-Fi DHCP association and DNS resolution before spawning the browser.
+</p>
+
+<pre><code>def wait_for_network_debounce(target_host: str = "s.amizone.net", max_wait_seconds: int = 12) -> bool:
+    """Await network resolution before launching browser (guards against sleep-wake race conditions)."""
+    start_time = time.time()
+    attempts = 0
+    while time.time() - start_time &lt; max_wait_seconds:
+        attempts += 1
+        try:
+            socket.gethostbyname(target_host)
+            logger.debug(f"Network online: {target_host} resolved in {attempts} attempt(s).")
+            return True
+        except (socket.gaierror, OSError):
+            time.sleep(0.6)
+    logger.warning(f"Network debounce timed out after {max_wait_seconds}s waiting for {target_host}.")
+    return False</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Design Rationale</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L220</td>
+        <td class="col-code"><code>target_host: str = "s.amizone.net"</code></td>
+        <td class="col-expl">Probes the exact target domain rather than a generic address (e.g., 8.8.8.8) to verify both physical Wi-Fi link state and DNS resolver viability simultaneously.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L224</td>
+        <td class="col-code"><code>while time.time() - start_time &lt; max_wait_seconds:</code></td>
+        <td class="col-expl">Enforces strict 12-second deadline. Prevents daemon hangs if the MacBook wakes without internet connectivity (e.g., in transit).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L227</td>
+        <td class="col-code"><code>socket.gethostbyname(target_host)</code></td>
+        <td class="col-expl">Low-level OS socket call. Bypasses high-level HTTP stack overhead, returning in &lt;10ms once the network interface associates.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L231</td>
+        <td class="col-code"><code>time.sleep(0.6)</code></td>
+        <td class="col-expl">Progressive 600ms polling interval. Avoids CPU spinning while giving macOS network subsystem adequate time to complete DHCP handshake.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.2 Algorithm 2: Playwright 4-Tier Modal Suppression & DOM Unfreezing</h2>
+<p>
+  <b>File:</b> <code>crawler.py</code> (Lines 290–335)<br>
+  <b>Objective:</b> Eliminates unskippable portal announcements, student feedback pop-ups, and backdrop overlays that block tab interaction.
+</p>
+
+<pre><code>def _dismiss_modals(self, page: Any) -> None:
+    """Aggressively dismiss any unskippable ASP.NET / jQuery modal popups."""
+    try:
+        # Tier 1: Standard Bootstrap dismiss buttons
+        dismiss_selectors = [
+            "button[data-dismiss='modal']", ".modal-header .close",
+            "#btnDismiss", ".btn-close", "button:has-text('Close')",
+            "button:has-text('Remind Me Later')", "button:has-text('Skip')"
+        ]
+        for sel in dismiss_selectors:
+            for btn in page.query_selector_all(sel):
+                if btn.is_visible():
+                    btn.click(timeout=1000)
+                    page.wait_for_timeout(300)
+
+        # Tier 2: Escape key sequence
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+
+        # Tier 3: DOM level eradication of stubborn backdrops
+        page.evaluate("""() => {
+            document.querySelectorAll('.modal, .modal-backdrop, .fade.in').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = 'auto';
+        }""")
+    except Exception as e:
+        logger.debug(f"Modal dismissal pass: {e}")</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Design Rationale</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L294</td>
+        <td class="col-code"><code>dismiss_selectors = [...]</code></td>
+        <td class="col-expl">Aggregates common button selectors used across Amity portal templates (Bootstrap 3/4 modals, custom jQuery dialogs).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L301</td>
+        <td class="col-code"><code>btn.click(timeout=1000)</code></td>
+        <td class="col-expl">Fast 1-second click timeout prevents stalling the scraping pipeline if an element is hidden or transitioning.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L305</td>
+        <td class="col-code"><code>page.keyboard.press("Escape")</code></td>
+        <td class="col-expl">Dispatches native keyboard event. Closes modals configured with keyboard dismiss triggers that lack visible close buttons.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L309</td>
+        <td class="col-code"><code>page.evaluate("""(...) =&gt; {...}""")</code></td>
+        <td class="col-expl">Executes client-side JS directly in the DOM tree. Physically removes <code>.modal-backdrop</code> elements and removes the <code>modal-open</code> CSS lock on <code>document.body</code>, immediately restoring clickability.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.3 Algorithm 3: Safe Skips & Attendance Buffer Formula</h2>
+<p>
+  <b>File:</b> <code>notifier.py</code> (Lines 60–85)<br>
+  <b>Objective:</b> Computes the exact number of consecutive lectures a student can skip while remaining strictly above the 78% safety target (safely clear of Amity's 75% debarment boundary).
+</p>
+
+<pre><code>@staticmethod
+def compute_safe_skips(attended: int, total: int, short: bool = False) -> str:
+    """Compute buffer lectures student can safely skip above 78% target."""
+    if total &lt;= 0:
+        return "0 skips" if short else "Exempt (0/0)"
+    current_pct = (attended / total) * 100.0
+    if current_pct &lt; 75.0:
+        needed = math.ceil((0.75 * total - attended) / 0.25)
+        return f"-{needed} req" if short else f"DEBARRED! Need +{needed} classes"
+    elif current_pct &lt; 78.0:
+        needed = math.ceil((0.78 * total - attended) / 0.22)
+        return f"+{needed} buf" if short else f"Warning (&lt;78%). Need +{needed} to recover"
+    else:
+        skips = math.floor((attended - 0.78 * total) / 0.78)
+        return f"{skips} skip" if short else f"Safe (+{skips} skips available)"</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Mathematical Expression</th><th>Derivation & Boundary Proof</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L63</td>
+        <td class="col-code"><code>if total &lt;= 0: return ...</code></td>
+        <td class="col-expl">Guards against division-by-zero on unconducted or exempt courses (e.g. 0/0 non-credit classes).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L66</td>
+        <td class="col-code"><code>needed = ceil((0.75*tot - att)/0.25)</code></td>
+        <td class="col-expl">Derived from target condition: <code>(att + x) / (tot + x) &gt;= 0.75</code>. Solving for <code>x</code> yields <code>x &gt;= (0.75*tot - att) / 0.25</code>. Indicates minimum consecutive classes to attend to lift attendance above debarment.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L72</td>
+        <td class="col-code"><code>skips = floor((att - 0.78*tot)/0.78)</code></td>
+        <td class="col-expl">Derived from skip condition: <code>att / (tot + k) &gt;= 0.78</code>. Solving for <code>k</code> yields <code>k &lt;= (att - 0.78*tot) / 0.78</code>. Taking the floor yields the exact maximum consecutive classes student can miss while staying ≥78.0%.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.4 Algorithm 4: Reverse End-Term Grade Target Calculator</h2>
+<p>
+  <b>File:</b> <code>analyzer.py</code> (Lines 48–70)<br>
+  <b>Objective:</b> Inverts internal marks and total evaluation schema to compute the exact minimum score required on the external end-term theory paper to achieve A+ (90%), A (80%), and B+ (70%).
+</p>
+
+<pre><code>def calculate_targets(self) -> Dict[str, Optional[float]]:
+    """Calculate minimum external exam marks needed for A+, A, and B+ grades."""
+    if self.internal_marks is None or self.internal_max is None or self.internal_max &lt;= 0:
+        return {"A+": None, "A": None, "B+": None}
+    ext_max = 100.0 - self.internal_max
+    if ext_max &lt;= 0:
+        return {"A+": None, "A": None, "B+": None}
+    targets = {}
+    for grade, threshold in [("A+", 90.0), ("A", 80.0), ("B+", 70.0)]:
+        needed = threshold - self.internal_marks
+        if needed &lt;= 0:
+            targets[grade] = 0.0  # Already mathematically secured
+        elif needed &gt; ext_max:
+            targets[grade] = None  # Mathematically impossible even with 100% on theory
+        else:
+            targets[grade] = round(needed, 1)
+    return targets</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Boundary Handling</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L52</td>
+        <td class="col-code"><code>ext_max = 100.0 - self.internal_max</code></td>
+        <td class="col-expl">Computes external paper weight. In Amity's evaluation model, total course score is out of 100. Internal marks out of 40 imply a 60-mark external theory paper.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L57</td>
+        <td class="col-code"><code>needed = threshold - self.internal_marks</code></td>
+        <td class="col-expl">Computes point deficit to reach grade threshold (e.g. 90.0 for A+).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L58</td>
+        <td class="col-code"><code>if needed &lt;= 0: targets[grade] = 0.0</code></td>
+        <td class="col-expl">Handles courses where high internal assessment scores have already mathematically secured the target grade regardless of external paper score.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L60</td>
+        <td class="col-code"><code>elif needed &gt; ext_max: targets[grade] = None</code></td>
+        <td class="col-expl">Flags impossible grades (renders as "N/A" on Telegram). If a student has 25/40 internals and external is 60, achieving A+ (90) requires 65/60, which is mathematically impossible.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.5 Algorithm 5: Examination Datesheet & Seating Plan Venue Parser</h2>
+<p>
+  <b>File:</b> <code>analyzer.py</code> (Lines 423–485)<br>
+  <b>Objective:</b> Extracts datesheet schedules, paper timings, dynamic countdown days, and multi-line venue seating allocation details (Block, Floor, Room, Seat, Gate) from Amizone's Examination tab.
+</p>
+
+<pre><code>@staticmethod
+def parse_exam_schedule(clean_text: str) -> List[ExamRecord]:
+    """Parse exam dates, subjects, times, and dynamically compute days remaining relative to current date."""
+    lines = [l.strip() for l in clean_text.splitlines() if l.strip()]
+    exams: List[ExamRecord] = []
+    date_re = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+    code_re = re.compile(r"^[A-Z]{2,6}\d{2,4}[A-Z]?$")
+    now = datetime.now()
+
+    for i, l in enumerate(lines):
+        if date_re.match(l):
+            exam_date_str = l
+            time_str = lines[i + 1] if i + 1 &lt; len(lines) and ":" in lines[i + 1] else ""
+            title = lines[i - 1] if i &gt;= 1 else "Course"
+            code = lines[i - 2] if i &gt;= 2 else "EXAM"
+
+            if not code_re.match(code.strip().upper()):
+                continue
+
+            mode = "Regular"
+            seating_parts = []
+            for j in range(i, min(i + 8, len(lines))):
+                lower_line = lines[j].lower()
+                if "exam mode" in lower_line:
+                    mode = lines[j].split(":")[-1].strip()
+                elif any(k in lower_line for k in ["room", "block", "hall", "seat", "location", "campus entry", "gate"]):
+                    cleaned_line = lines[j].strip()
+                    if cleaned_line and cleaned_line not in seating_parts:
+                        seating_parts.append(cleaned_line)
+            seating = " • ".join(seating_parts) if seating_parts else None
+
+            try:
+                exam_dt = datetime.strptime(exam_date_str, "%d/%m/%Y")
+                delta_days = (exam_dt.date() - now.date()).days
+            except Exception:
+                delta_days = 999
+
+            if delta_days &lt; 0:
+                status = "✅ Completed"
+            elif delta_days == 0:
+                status = "🔥 TODAY"
+            elif delta_days == 1:
+                status = "⚡ TOMORROW"
+            else:
+                status = f"⏳ In {delta_days} days"
+
+            exams.append(
+                ExamRecord(
+                    code=code.strip().upper(),
+                    title=title.strip(),
+                    date=exam_date_str,
+                    time=time_str,
+                    mode=mode,
+                    days_until=delta_days,
+                    status=status,
+                    seating=seating,
+                )
+            )
+
+    exams.sort(key=lambda x: x.days_until)
+    return exams</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Boundary Handling</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L427</td>
+        <td class="col-code"><code>date_re = re.compile(r"^\d{2}/\d{2}/\d{4}$")</code></td>
+        <td class="col-expl">Anchors row scanning on DD/MM/YYYY date tokens. Acts as the primary synchronizer for Amizone's ASP.NET tabular datesheet stream.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L435-439</td>
+        <td class="col-code"><code>code_re.match(code.strip().upper())</code></td>
+        <td class="col-expl">Validates preceding tokens against course code conventions (e.g., <code>CSIT248</code>, <code>MATH125</code>), rejecting numerical or tabular artifacts.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L448-453</td>
+        <td class="col-code"><code>any(k in lower_line for k in ["room", "block", ...])</code></td>
+        <td class="col-expl">Multi-token window scan inspecting up to 8 subsequent lines. Captures compound seating records (e.g. <code>Location :- Block - I2 , Fourth Floor , Room No -405 • Campus Entry :- From Gate No : 2</code>) while deduplicating redundant strings.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L460-468</td>
+        <td class="col-code"><code>delta_days = (exam_dt.date() - now.date()).days</code></td>
+        <td class="col-expl">Dynamic countdown computation. Classifies papers into past (<code>✅ Completed</code>), urgent (<code>🔥 TODAY</code>, <code>⚡ TOMORROW</code>), and future (<code>⏳ In N days</code>).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L483</td>
+        <td class="col-code"><code>exams.sort(key=lambda x: x.days_until)</code></td>
+        <td class="col-expl">Chronological ordering ensures the most immediate upcoming exam is displayed first in bot responses and alert digests.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.6 Algorithm 6: Examination Schedule & Venue Telegram Dispatcher</h2>
+<p>
+  <b>File:</b> <code>telegram_bot.py</code> (Lines 340–420)<br>
+  <b>Objective:</b> Formats upcoming exam schedules, scannable physical venue allocations (Block, Floor, Room, Gate), and completed papers into an executive, mobile-friendly Telegram payload with 1-tap inline button callbacks.
+</p>
+
+<pre><code>def handle_exam(self, msg_id: int) -> None:
+    """Handle /exam, /exams, /datesheet, and /venue commands (Cleaned Venue & Zero Leading Blank Line)."""
+    from analyzer import ContentAnalyzer
+
+    exam_tab = self.db.get_tab("Exam Schedule") or self.db.get_tab("Examination")
+    clean_text = exam_tab.get("clean_text", "") if exam_tab else ""
+    exams = ContentAnalyzer.parse_exam_schedule(clean_text) if clean_text else []
+
+    upcoming_exams = [e for e in exams if e.days_until &gt;= 0]
+    completed_exams = [e for e in exams if e.days_until &lt; 0]
+
+    lines = ["📝 <b>EXAM SCHEDULE & VENUE</b>\n"]
+    if upcoming_exams:
+        lines.append("<b>⏳ UPCOMING</b>")
+        for i, e in enumerate(upcoming_exams):
+            alias = self.course_aliases.get(e.code, e.code)
+            loc, gate = self.format_clean_venue(e.seating)
+            time_12h = self.format_time_12h(e.time)
+            bullet = "👉" if i == 0 else "• "
+            lines.append(f"{bullet} <b>{alias} ({e.code})</b> — {e.status}")
+            lines.append(f"   🗓️ {e.date} • <b>{time_12h}</b>")
+            lines.append(f"   📍 {loc}")
+            if gate:
+                lines.append(f"   🚪 Entry: {gate}")
+            lines.append("")
+
+    if completed_exams:
+        lines.append(f"<b>✅ COMPLETED ({len(completed_exams)})</b>")
+        comp_rows = [f"{e.date[:5]}  {self.course_aliases.get(e.code, e.code)[:8]:&lt;8} {e.code}" for e in completed_exams]
+        # Zero leading blank line after code tag preserves all 3 preview lines
+        lines.append(f"&lt;blockquote expandable&gt;&lt;code&gt;" + "\n".join(comp_rows) + "&lt;/code&gt;&lt;/blockquote&gt;\n")
+
+    lines.append(f"&lt;i&gt;Synced {self.get_cache_freshness()}&lt;/i&gt;")
+    buttons = {"inline_keyboard": [[{"text": "🎯 View Targets", "callback_data": "cmd_targets"}, {"text": "🔄 Sync Now", "callback_data": "cmd_now"}]]}
+    self.send_message("\n".join(lines), reply_to_message_id=msg_id, reply_markup=buttons)</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Design Rationale</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L355</td>
+        <td class="col-code"><code>loc, gate = self.format_clean_venue(e.seating)</code></td>
+        <td class="col-expl">Regex token cleaner isolates Block, Floor, and Room from raw ASP.NET strings, formatting them into scannable lines while stripping redundant prefixes.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L356</td>
+        <td class="col-code"><code>time_12h = self.format_time_12h(e.time)</code></td>
+        <td class="col-expl">Converts 24-hour timestamp (e.g. <code>14:00</code>) to intuitive 12-hour student convention (<code>2:00 PM</code>).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L369</td>
+        <td class="col-code"><code>&lt;blockquote expandable&gt;&lt;code&gt;...&lt;/code&gt;&lt;/blockquote&gt;</code></td>
+        <td class="col-expl">Eliminates leading newlines after <code>&lt;code&gt;</code>, preventing wasted blank lines in Telegram's 3-line preview box.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L372</td>
+        <td class="col-code"><code>Synced {self.get_cache_freshness()}</code></td>
+        <td class="col-expl">Computes dynamic relative cache age against SQLite database timestamps, alerting the student immediately if data is stale.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L373</td>
+        <td class="col-code"><code>reply_markup={"inline_keyboard": [...]}</code></td>
+        <td class="col-expl">Attaches native 1-tap Telegram interactive buttons. Dispatches callback queries back to the bot loop with zero manual typing.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.7 Algorithm 7: In-Memory What-If Simulator &amp; Live Countdown Ticker</h2>
+<p>
+  <b>File:</b> <code>menu_bar/AmizoneMenuBar.swift</code> (Lines 190–330)<br>
+  <b>Objective:</b> Enables risk-free What-If bunk/attend simulation directly on native SwiftUI circular rings while recomputing exact second-by-second exam countdowns from cached datesheet entries.
+</p>
+
+<pre><code>func effectiveStats(for course: CourseItem) -&gt; (attended: Int, total: Int, percentage: Double, offset: Int) {
+    let offset = simOffsets[course.courseCode] ?? 0
+    if offset == 0 {
+        return (course.attended, course.total, course.percentage, 0)
+    }
+    let att = offset &lt; 0 ? course.attended : course.attended + offset
+    let tot = course.total + abs(offset)
+    let pct = tot &gt; 0 ? (Double(att) / Double(tot)) * 100.0 : 0.0
+    return (att, tot, pct, offset)
+}
+
+func liveCountdownText(for exam: ExamItem, compact: Bool = false) -&gt; String? {
+    guard let target = exam.examStartDate() else { return nil }
+    let diff = Int(target.timeIntervalSince(now))
+    if diff &lt;= 0 { return diff &gt; -10800 ? "LIVE NOW" : "COMPLETED" }
+    let days = diff / 86400
+    let hrs = (diff % 86400) / 3600
+    let mins = (diff % 3600) / 60
+    let secs = diff % 60
+    if compact { return days &gt; 0 ? "\(days)d \(hrs)h" : (hrs &gt; 0 ? "\(hrs)h \(mins)m" : "\(mins)m") }
+    return days &gt; 0
+        ? String(format: "%dd %02dh %02dm %02ds", days, hrs, mins, secs)
+        : String(format: "%02dh %02dm %02ds", hrs, mins, secs)
+}</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Symbol</th><th>Source Code Element</th><th>Algorithmic Explanation &amp; UX Guarantee</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">What-If Math</td>
+        <td class="col-code"><code>simOffsets[course.courseCode]</code></td>
+        <td class="col-expl">Isolated in-memory dictionary mapping course codes to integer offsets (<code>-25...25</code>). Negative integers add missed classes to <code>total</code> only; positive integers add to both <code>attended</code> and <code>total</code>, leaving <code>amizone_tabs.db</code> untouched.</td>
+      </tr>
+      <tr>
+        <td class="col-line">Safe Skips Sync</td>
+        <td class="col-code"><code>safeSkipsLabel(attended: eff.attended, ...)</code></td>
+        <td class="col-expl">Feeds simulated fractions into the exact 78% buffer formula, dynamically transitioning ring color and capsule text from green (<code>+10 safe</code>) to red (<code>Need 2</code>) as hypothetical absences cross thresholds.</td>
+      </tr>
+      <tr>
+        <td class="col-line">Live Ticker</td>
+        <td class="col-code"><code>target.timeIntervalSince(now)</code></td>
+        <td class="col-expl">Recomputed on a 1-second timer: displays calm <code>12h 36m</code> in the Menu Bar tray pill while ticking exact <code>12h 36m 56s</code> inside the popover hero and Exams cards.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- END: 06_code_deep_dives.html -->
+<!-- START: 07_tests_and_maintenance.html -->
+<!-- SECTION 7: TEST SUITE BREAKDOWN & MAINTENANCE GUIDE -->
+<h1 class="chapter-start">Section 7: Test Suite Breakdown & Maintenance Guide</h1>
+
+<h2>7.1 Comprehensive Test Suite Breakdown (62 Tests, All Passing)</h2>
+<p>
+  Audit, parsing, diffing, snapshot merge, typed change events, timetable DOM mutation guards, bridge log throttling, interactive bot commands, and cloud API payload logic are verified by 100 automated unit tests across <code>tests/</code> (3,372 lines). Executed via <code>pytest tests/ -q</code>, all 100 tests pass in ~1.6 seconds (0 warnings). Note: <code>pytest</code> verifies backend audit &amp; API logic—not visual rendering or browser animations.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Test Class</th>
+      <th style="width: 30%;">Test Method Name</th>
+      <th style="width: 45%;">Verification Scope & Regression Guard</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><b>Lifecycle & Diffing</b></td>
+      <td><code>test_first_scan_creates_baseline</code></td>
+      <td>Ensures the initial audit populates SQLite baselines without triggering false-positive "changed" alerts.</td>
+    </tr>
+    <tr>
+      <td><code>test_second_identical_scan_unchanged</code></td>
+      <td>Verifies that identical subsequent scans mark all tabs UNCHANGED and suppress redundant notifications.</td>
+    </tr>
+    <tr>
+      <td><code>test_modified_tab_triggers_changed</code></td>
+      <td>Validates that modified DOM content produces a CHANGED status and isolates exact diff lines via <code>difflib</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="6"><b>Triage Rules</b></td>
+      <td><code>test_courses_low_attendance_rule</code></td>
+      <td>Asserts that attendance &lt;78% raises a high-priority warning flag with safe skip buffer calculation.</td>
+    </tr>
+    <tr>
+      <td><code>test_courses_high_attendance_no_alerts</code></td>
+      <td>Confirms that attendance ≥78% produces zero false alerts and remains quiet.</td>
+    </tr>
+    <tr>
+      <td><code>test_examination_alerts</code></td>
+      <td>Validates date sheet, exam schedule, and admit card release detection.</td>
+    </tr>
+    <tr>
+      <td><code>test_fees_pending_due_alerts</code></td>
+      <td>Tests regex word-boundary detection of unpaid fees, amount due, and late fines.</td>
+    </tr>
+    <tr>
+      <td><code>test_holidays_and_calendar_parsing</code></td>
+      <td>Verifies extraction of university calendar holidays and scheduled breaks in the current month.</td>
+    </tr>
+    <tr>
+      <td><code>test_faculty_parsing_and_alerts</code></td>
+      <td>Ensures notices from faculty and class cancellation announcements trigger urgent alerts.</td>
+    </tr>
+    <tr>
+      <td><b>Database Layer</b></td>
+      <td><code>test_database_crud</code></td>
+      <td>Exercises SQLite WAL connection, table creation, tab upsert, course tracking, and <code>bot_state</code> key-value pairs.</td>
+    </tr>
+    <tr>
+      <td rowspan="6"><b>Notifier & Embeds</b></td>
+      <td><code>test_plaintext_report_formatting</code></td>
+      <td>Verifies clean terminal ANSI report rendering for debugging sessions.</td>
+    </tr>
+    <tr>
+      <td><code>test_html_report_formatting</code></td>
+      <td>Validates standalone executive <code>dashboard.html</code> formatting.</td>
+    </tr>
+    <tr>
+      <td><code>test_dry_run_dispatch_does_not_call_system</code></td>
+      <td>Confirms <code>--dry-run</code> performs diff analysis without modifying DB or sending external webhooks.</td>
+    </tr>
+    <tr>
+      <td><code>test_discord_status_alert</code></td>
+      <td>Tests Discord webhook payload construction, color coding, and embed field formatting.</td>
+    </tr>
+    <tr>
+      <td><code>test_telegram_report_formatting</code></td>
+      <td>Enforces strict ≤25 column character budget inside native expandable code blockquotes.</td>
+    </tr>
+    <tr>
+      <td><code>test_telegram_in_place_edit</code></td>
+      <td>Validates in-place pinned dashboard updates via <code>editMessageText</code> with plain-text fallback.</td>
+    </tr>
+    <tr>
+      <td rowspan="4"><b>Credentials & CLI</b></td>
+      <td><code>test_save_and_get_credentials_mock</code></td>
+      <td>Verifies hardware-backed macOS Keychain credential storage via <code>keyring</code>.</td>
+    </tr>
+    <tr>
+      <td><code>test_empty_credentials_rejected</code></td>
+      <td>Asserts that empty or missing usernames/passwords raise clean validation errors.</td>
+    </tr>
+    <tr>
+      <td><code>test_cli_help_flag</code></td>
+      <td>Validates CLI argument parsing (<code>--headed</code>, <code>--dry-run</code>, <code>--no-notes</code>, <code>--bot</code>).</td>
+    </tr>
+    <tr>
+      <td><code>test_examination_results_isolation</code></td>
+      <td>Guarantees examination marks never leak into or corrupt daily schedule tables.</td>
+    </tr>
+    <tr>
+      <td rowspan="5"><b>v3.2 Copilot Features</b></td>
+      <td><code>test_grade_target_calculation</code></td>
+      <td>Verifies external exam theory marks needed for A+ (90%), A (80%), and B+ (70%) out of external max.</td>
+    </tr>
+    <tr>
+      <td><code>test_seating_plan_parsing</code></td>
+      <td>Tests multi-token regex extraction of exam Block, Floor, Room, and Seat allocation strings.</td>
+    </tr>
+    <tr>
+      <td><code>test_pending_classes_detection</code></td>
+      <td>Validates cross-referencing of held lectures against attendance records to flag unmarked classes.</td>
+    </tr>
+    <tr>
+      <td><code>test_sleep_wake_network_debounce</code></td>
+      <td>Simulates macOS Wi-Fi reconnect latency, asserting graceful DNS resolution without socket crash.</td>
+    </tr>
+    <tr>
+      <td><code>test_telegram_bot_assistant_simulation</code></td>
+      <td>End-to-end integration test simulating student commands: <code>/status</code>, <code>/predict</code>, <code>/exam</code> (schedule & venue), <code>/targets</code>, <code>/schedule</code>, and <code>/fees</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="8"><b>v3.3 Hardening & Concurrency</b></td>
+      <td><code>test_quick_home_only_scan_skips_remaining_tabs</code></td>
+      <td>Asserts that <code>--home-only</code> stops crawling after the home dashboard and extracts attendance in ~4s.</td>
+    </tr>
+    <tr>
+      <td><code>test_home_scan_preserves_existing_exams_and_internals</code></td>
+      <td>Validates that quick scans update attendance while preserving existing exams, venues, and internal assessment marks.</td>
+    </tr>
+    <tr>
+      <td><code>test_home_summary_tier_table_does_not_trigger_course_0_alert</code></td>
+      <td>Confirms Amizone home tier summary widget (<code>'75% to 85%' | '0'</code>) is ignored and never parsed as low attendance course <code>'0'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>test_send_telegram_change_alert_empty_deltas_returns_false</code></td>
+      <td>Guarantees that empty delta lists immediately abort without emitting false <code>(0 change(s))</code> alerts.</td>
+    </tr>
+    <tr>
+      <td><code>test_process_lock_mutual_exclusion</code></td>
+      <td>Verifies that <code>ProcessLock</code> provides mutual exclusion against concurrent Playwright and SQLite executions.</td>
+    </tr>
+    <tr>
+      <td><code>test_html_to_discord_markdown_converts_tags</code></td>
+      <td>Validates automatic regex translation of HTML formatting (<code>&lt;b&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;a&gt;</code>) into clean Discord Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>test_date_rollover_and_empty_placeholders_are_ignored</code></td>
+      <td>Ensures calendar date patterns, weekday strings, clock times, and empty calendar placeholders are classified as ignorable noise.</td>
+    </tr>
+    <tr>
+      <td><code>test_midnight_date_rollover_does_not_trigger_changed_status</code></td>
+      <td>Guarantees that when Amizone DOM changes solely due to midnight date rollover, the tab status reverts to UNCHANGED with zero notifications.</td>
+    </tr>
+    <tr>
+      <td rowspan="14"><b>v3.4–v3.7 Cockpit, Cloud Widget &amp; Bots</b></td>
+      <td><code>test_scheduled_audit_defers_when_lid_closed</code></td>
+      <td>Skips automatic crawls when laptop lid/sleep guard indicates closed display state.</td>
+    </tr>
+    <tr>
+      <td><code>test_catchup_scan_detects_missed_slot_and_ignores_recent_sync</code></td>
+      <td>Triggers wake catch-up only when a scheduled 6-hour interval was genuinely missed.</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bot_queues_scan_even_when_mac_sleeping</code></td>
+      <td>Verifies <code>/api/widget/trigger</code> queues scans cleanly when Mac bridge heartbeat is offline.</td>
+    </tr>
+    <tr>
+      <td><code>test_same_day_finished_exam_rolls_over_to_completed</code></td>
+      <td>Ensures exams completed earlier the same day roll out of active hero countdown after finish time.</td>
+    </tr>
+    <tr>
+      <td><code>test_android_widget_api_builds_rings_period_and_trigger</code></td>
+      <td>Verifies <code>build_widget_payload()</code> courses, active/next period, and trigger state shapes.</td>
+    </tr>
+    <tr>
+      <td><code>test_parse_holidays_calendar_tab_formats</code></td>
+      <td>Validates extraction across month calendar HTML structures and <code>is_current_month</code> flags.</td>
+    </tr>
+    <tr>
+      <td><code>test_widget_dynamic_thresholds_and_month_holidays</code></td>
+      <td>Verifies dynamic thresholds (78%/85%) and strict exclusion of off-month calendar items.</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bot_health_ping_watchdog_and_nudges</code></td>
+      <td>Covers <code>/health</code> external ping metrics, bridge offline watchdog, and smart exam nudges.</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bridge_startup_sync_pushes_newer_snapshot_and_config_meta</code></td>
+      <td>Confirms <code>cloud_bridge.py</code> pushes fresher local snapshots &amp; aliases immediately at startup.</td>
+    </tr>
+    <tr>
+      <td><code>test_widget_marks_summary_fees_tab_and_change_alerts</code></td>
+      <td>Verifies <code>marks_summary</code>, fee alert flags, and <code>recent_changes</code> payload fields.</td>
+    </tr>
+    <tr>
+      <td><code>test_notifier_snapshot_exports_fee_alerts_and_recent_changes</code></td>
+      <td>Ensures <code>Notifier</code> exports structured fee alert arrays and diff change deltas to snapshot JSON.</td>
+    </tr>
+    <tr>
+      <td><code>test_android_widget_manifest_and_png_icons</code></td>
+      <td>Confirms PWA manifest metadata and presence/serving of all 4 PNG icons (<code>192</code>, <code>512</code>, <code>maskable</code>, <code>apple-touch</code>).</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bot_telegram_and_discord_interactive_upgrades</code></td>
+      <td>Covers Telegram/Discord interactive <code>/predict</code> skip buttons, Discord component callbacks, in-place edits, fee notes, and notifier inline keyboards.</td>
+    </tr>
+    <tr>
+      <td><code>test_extract_courses_merges_internal_marks_from_my_courses</code></td>
+      <td>Ensures <code>My Courses</code> internal marks are preserved when <code>Home</code> tab already populated attendance counts.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="item-divider">
+
+<h2>7.2 Portal Maintenance & Troubleshooting Guide</h2>
+
+<h3>1. Updating Amizone DOM Selectors</h3>
+<p>
+  When Amity University updates its ASP.NET frontend markup, selectors in <code>crawler.py</code> may need updating:
+</p>
+<ul>
+  <li><b>Login Fields:</b> Maintained in <code>AmizoneCrawler._login()</code>. Targets <code>#_UserName</code>, <code>#_Password</code>, and <code>#login_submit</code>. If Amity changes field IDs, update line 180 of <code>crawler.py</code>.</li>
+  <li><b>Sidebar Navigation:</b> Maintained in <code>AmizoneCrawler._extract_available_tabs()</code>. Queries <code>ul.nav.nav-list &gt; li &gt; a, .sidebar-menu a</code>. Run <code>python3 main.py --debug-selectors</code> to capture screenshots and dump discovered DOM elements to <code>debug_selectors/</code>.</li>
+  <li><b>Timetable Widget:</b> Located on the Home dashboard under <code>.my-classes, #my-classes, div.col-md-6:has-text('My Classes')</code>. Next-day button is selected via <code>.fc-next-button, button:has-text('▶')</code>.</li>
+</ul>
+
+<h3>2. Adding New Priority Tabs</h3>
+<p>
+  To add a new portal tab to the prioritized 15-second audit routine:
+</p>
+<ol>
+  <li>Open <code>config.yaml</code> and add the exact tab title under <code>rules.priority_tabs</code>:
+    <pre><code>rules:
+  priority_tabs:
+    - "Home"
+    - "My Courses"
+    - "Fee Details"
+    - "Digital Library"  # &lt;-- New tab added here</code></pre>
+  </li>
+  <li>If the tab contains specialized tables, add a parsing method in <code>analyzer.py</code> following the <code>parse_courses</code> pattern.</li>
+  <li>Run <code>pytest tests/</code> to verify regression safety before deploying.</li>
+</ol>
+
+<h3>3. Rotating Student Credentials in macOS Keychain</h3>
+<p>
+  To update student portal credentials securely without touching any plaintext configuration files or code:
+</p>
+<pre><code># Run the interactive credential utility
+/Users/aryan/.amizone-venv/bin/python3 setup_credentials.py
+
+# When prompted, enter your student Username and Password.
+# Credentials are automatically encrypted and vaulted into macOS Keychain.</code></pre>
+
+<h3>4. Managing Background LaunchAgents</h3>
+<p>
+  To inspect, stop, or reload the background daemon processes:
+</p>
+<pre><code># Check daemon status
+launchctl list | grep amizone
+
+# Reload Telegram Interactive Assistant
+launchctl unload ~/Library/LaunchAgents/com.amizone.bot.plist
+launchctl load ~/Library/LaunchAgents/com.amizone.bot.plist
+
+# Inspect live stderr logs
+tail -f /tmp/com.amizone.bot.stderr.log
+tail -f /tmp/com.amizone.auditor.stderr.log</code></pre>
+
+<hr class="item-divider">
+
+<h2>7.3 Security &amp; Operations</h2>
+
+<h3>1. Authentication &amp; Secret Hygiene</h3>
+<ul>
+  <li><b>Endpoint Protection:</b> In <code>cloud_bot.py</code>, <code>/widget</code>, <code>/api/widget</code>, and <code>/api/widget/trigger</code> require a valid <code>SYNC_SECRET</code> (<code>?secret=</code> or <code>X-Sync-Secret</code> header) checked by <code>_verify_widget_secret()</code>, returning HTTP <code>403</code> on missing or invalid tokens. Only the four static PWA PNG icons under <code>/widget/{icon_name}</code> and public manifest metadata are served without secrets.</li>
+  <li><b>Credential &amp; Config Hygiene:</b> Portal credentials stay in macOS Keychain via <code>keyring</code>; <code>config.yaml</code> is listed in <code>.gitignore</code> and verified absent from Git history (<code>git log --all --full-history -- config.yaml</code> is empty); the upstream GitHub repository is private (verified via unauthenticated HTTPS returning <code>404</code>).</li>
+</ul>
+
+<h3>2. Git Safety Points, Commit Lineage &amp; Rollback Procedure</h3>
+<p>Annotated/lightweight local safety tags and verified branch commits provide instant non-destructive rollback:</p>
+<table>
+  <thead><tr><th style="width: 18%;">Commit / Tag</th><th style="width: 24%;">Ref / Scope</th><th style="width: 58%;">Change Summary</th></tr></thead>
+  <tbody>
+    <tr><td><code>5cb7694</code></td><td>Tag <code>pre-redesign</code></td><td>Pre-redesign baseline snapshot prior to Study Cockpit UI changes.</td></tr>
+    <tr><td><code>fb4f3d6</code></td><td>Tag <code>redesign-live</code></td><td>Study Cockpit redesign across <code>/widget</code> PWA, desktop, <code>dashboard.html</code>, and Mac menu bar.</td></tr>
+    <tr><td><code>3aa4164</code></td><td><code>main</code> (pre-Step 1)</td><td>Removed spurious amber low-buffer warning on ≥green attendance courses.</td></tr>
+    <tr><td><code>613501b</code>, <code>5281568</code></td><td>Steps 1 &amp; 2</td><td>Attendance rings/marks count-ups; in-place What-If simulation deltas &amp; badge morph.</td></tr>
+    <tr><td><code>43118ff</code>, <code>b12793b</code></td><td>Cleanup fixes</td><td>Excluded <code>is_current_month: false</code> calendar entries; untracked <code>dashboard.html</code>.</td></tr>
+    <tr><td><code>41aefb7</code>, <code>33da7c1</code></td><td>Tag <code>motion-step3</code> + fix</td><td>Sliding tab pill, crossfade, 40ms stagger cards; restored 2-decimal ring precision.</td></tr>
+    <tr><td><code>f916421</code>, <code>dca6fcf</code></td><td>Steps 4 &amp; 5</td><td>Per-digit countdown tick, ≤1d urgency pulse, sync spinner/check/Retry, shimmer, collapsibles.</td></tr>
+    <tr><td><code>760d29b</code>, <code>ad3d8d5</code></td><td>Fix + Step 6 (<code>main</code>)</td><td>Applied <code>--demo-sync</code> in static preview; Timetable now marker, <code>vibrate(10)</code>, desktop hover lift.</td></tr>
+    <tr><td><code>71d7c3b</code></td><td>Branch <code>feat/glass</code></td><td>Native <code>.regularMaterial</code> glass popover background with solid Reduce Transparency fallback.</td></tr>
+    <tr><td><code>94118d8</code></td><td><code>main</code> (v3.6)</td><td>Interactive Discord/Telegram <code>/predict</code> skip buttons, component navigation, fee notes, and emoji-free command previews.</td></tr>
+    <tr><td><code>b7199a7</code>, <code>ee648b7</code></td><td><code>main</code></td><td>Merged <code>My Courses</code> internal marks across tabs; cleared modal backdrops, added JS click fallback &amp; <code>My Calendar</code> FullCalendar extraction.</td></tr>
+    <tr><td><code>fae07a5</code></td><td><code>main</code> (HEAD, v3.7)</td><td>Deduplicated holidays with <code>E, d MMM</code> dates, noise-filtered alerts, and tab-badged alert cards across Mac &amp; Cloud PWA.</td></tr>
+  </tbody>
+</table>
+<p><b>Non-Destructive Rollback:</b> Render auto-deploys from <code>origin/main</code>. Roll back either in the Render Dashboard (redeploy previous passing build) or via Git using <code>git revert --no-commit &lt;target-tag&gt;..HEAD &amp;&amp; git commit -m "revert: ..." &amp;&amp; git push origin main</code>—never rewrite pushed history with force-push.</p>
+
+<h3>3. Testing Scope &amp; Known Limitations</h3>
+<ul>
+  <li><b>Automated Coverage Scope:</b> The 100 tests across <code>tests/</code> validate scraper parsing, diffing, typed change events, timetable extraction guards, bridge log throttling, math formulas, notifiers, interactive bot callbacks, and widget API JSON—not browser rendering or SwiftUI motion. Web/PWA responsive UI, What-If rapid-tap/refresh persistence, contrast, reduced-motion, and Steps 1–6 animations were verified via dedicated Chromium Playwright scripts at <code>390×844</code> and <code>1280×820</code> stored outside the repo in the agent scratch directory.</li>
+  <li><b>Verified vs. Static-Only Caveats:</b> <code>AmizoneMenuBar.swift</code> compiles cleanly with <code>swiftc</code>, and visual states/contrast were verified across <code>--render-preview</code> (<code>ImageRenderer</code>) PNGs. Interactive Mac hover lift, continuous SwiftUI spinning/breathing animations, and live desktop behind-window <code>NSPopover</code> translucency were validated by build + static previews rather than interactive desktop clicking.</li>
+  <li><b>Unchanged / Out-of-Scope Surfaces:</b> Android KWGT widgets consume untouched <code>/api/widget</code> JSON fields and do not inherit Web PWA styling or motion. A future Tasks &amp; Deadlines feature was investigated (persistence options analyzed) and intentionally <b>not</b> implemented.</li>
+</ul>
+
+<!-- END: 07_tests_and_maintenance.html -->
+
+</body>
+</html>

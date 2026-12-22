@@ -1,0 +1,461 @@
+<!-- SECTION 6: DEEP-DIVE CODE WALKTHROUGH OF CRITICAL ALGORITHMS -->
+<h1 class="chapter-start">Section 6: Deep-Dive Code Walkthrough of Critical Algorithms</h1>
+
+<div class="callout callout-info">
+  <div class="callout-title">Core Logic Invariance Note</div>
+  These walkthroughs describe the core scraping, diffing, attendance math, grade target, and venue parsing logic—all unchanged by the v3.5 Study Cockpit UI redesign, motion layer, and glass popover work.
+</div>
+
+<p>
+  This section presents line-by-line analyses of the core algorithms across the <b>AmizoneAuditor</b> codebase:
+</p>
+
+<h2>6.1 Algorithm 1: MacBook Sleep-Wake Network Debounce Guard</h2>
+<p>
+  <b>File:</b> <code>main.py</code> (Lines 220–245)<br>
+  <b>Objective:</b> Prevents premature Playwright socket failure when a MacBook opens its lid by awaiting active Wi-Fi DHCP association and DNS resolution before spawning the browser.
+</p>
+
+<pre><code>def wait_for_network_debounce(target_host: str = "s.amizone.net", max_wait_seconds: int = 12) -> bool:
+    """Await network resolution before launching browser (guards against sleep-wake race conditions)."""
+    start_time = time.time()
+    attempts = 0
+    while time.time() - start_time &lt; max_wait_seconds:
+        attempts += 1
+        try:
+            socket.gethostbyname(target_host)
+            logger.debug(f"Network online: {target_host} resolved in {attempts} attempt(s).")
+            return True
+        except (socket.gaierror, OSError):
+            time.sleep(0.6)
+    logger.warning(f"Network debounce timed out after {max_wait_seconds}s waiting for {target_host}.")
+    return False</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Design Rationale</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L220</td>
+        <td class="col-code"><code>target_host: str = "s.amizone.net"</code></td>
+        <td class="col-expl">Probes the exact target domain rather than a generic address (e.g., 8.8.8.8) to verify both physical Wi-Fi link state and DNS resolver viability simultaneously.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L224</td>
+        <td class="col-code"><code>while time.time() - start_time &lt; max_wait_seconds:</code></td>
+        <td class="col-expl">Enforces strict 12-second deadline. Prevents daemon hangs if the MacBook wakes without internet connectivity (e.g., in transit).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L227</td>
+        <td class="col-code"><code>socket.gethostbyname(target_host)</code></td>
+        <td class="col-expl">Low-level OS socket call. Bypasses high-level HTTP stack overhead, returning in &lt;10ms once the network interface associates.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L231</td>
+        <td class="col-code"><code>time.sleep(0.6)</code></td>
+        <td class="col-expl">Progressive 600ms polling interval. Avoids CPU spinning while giving macOS network subsystem adequate time to complete DHCP handshake.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.2 Algorithm 2: Playwright 4-Tier Modal Suppression & DOM Unfreezing</h2>
+<p>
+  <b>File:</b> <code>crawler.py</code> (Lines 290–335)<br>
+  <b>Objective:</b> Eliminates unskippable portal announcements, student feedback pop-ups, and backdrop overlays that block tab interaction.
+</p>
+
+<pre><code>def _dismiss_modals(self, page: Any) -> None:
+    """Aggressively dismiss any unskippable ASP.NET / jQuery modal popups."""
+    try:
+        # Tier 1: Standard Bootstrap dismiss buttons
+        dismiss_selectors = [
+            "button[data-dismiss='modal']", ".modal-header .close",
+            "#btnDismiss", ".btn-close", "button:has-text('Close')",
+            "button:has-text('Remind Me Later')", "button:has-text('Skip')"
+        ]
+        for sel in dismiss_selectors:
+            for btn in page.query_selector_all(sel):
+                if btn.is_visible():
+                    btn.click(timeout=1000)
+                    page.wait_for_timeout(300)
+
+        # Tier 2: Escape key sequence
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+
+        # Tier 3: DOM level eradication of stubborn backdrops
+        page.evaluate("""() => {
+            document.querySelectorAll('.modal, .modal-backdrop, .fade.in').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = 'auto';
+        }""")
+    except Exception as e:
+        logger.debug(f"Modal dismissal pass: {e}")</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Design Rationale</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L294</td>
+        <td class="col-code"><code>dismiss_selectors = [...]</code></td>
+        <td class="col-expl">Aggregates common button selectors used across Amity portal templates (Bootstrap 3/4 modals, custom jQuery dialogs).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L301</td>
+        <td class="col-code"><code>btn.click(timeout=1000)</code></td>
+        <td class="col-expl">Fast 1-second click timeout prevents stalling the scraping pipeline if an element is hidden or transitioning.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L305</td>
+        <td class="col-code"><code>page.keyboard.press("Escape")</code></td>
+        <td class="col-expl">Dispatches native keyboard event. Closes modals configured with keyboard dismiss triggers that lack visible close buttons.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L309</td>
+        <td class="col-code"><code>page.evaluate("""(...) =&gt; {...}""")</code></td>
+        <td class="col-expl">Executes client-side JS directly in the DOM tree. Physically removes <code>.modal-backdrop</code> elements and removes the <code>modal-open</code> CSS lock on <code>document.body</code>, immediately restoring clickability.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.3 Algorithm 3: Safe Skips & Attendance Buffer Formula</h2>
+<p>
+  <b>File:</b> <code>notifier.py</code> (Lines 60–85)<br>
+  <b>Objective:</b> Computes the exact number of consecutive lectures a student can skip while remaining strictly above the 78% safety target (safely clear of Amity's 75% debarment boundary).
+</p>
+
+<pre><code>@staticmethod
+def compute_safe_skips(attended: int, total: int, short: bool = False) -> str:
+    """Compute buffer lectures student can safely skip above 78% target."""
+    if total &lt;= 0:
+        return "0 skips" if short else "Exempt (0/0)"
+    current_pct = (attended / total) * 100.0
+    if current_pct &lt; 75.0:
+        needed = math.ceil((0.75 * total - attended) / 0.25)
+        return f"-{needed} req" if short else f"DEBARRED! Need +{needed} classes"
+    elif current_pct &lt; 78.0:
+        needed = math.ceil((0.78 * total - attended) / 0.22)
+        return f"+{needed} buf" if short else f"Warning (&lt;78%). Need +{needed} to recover"
+    else:
+        skips = math.floor((attended - 0.78 * total) / 0.78)
+        return f"{skips} skip" if short else f"Safe (+{skips} skips available)"</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Mathematical Expression</th><th>Derivation & Boundary Proof</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L63</td>
+        <td class="col-code"><code>if total &lt;= 0: return ...</code></td>
+        <td class="col-expl">Guards against division-by-zero on unconducted or exempt courses (e.g. 0/0 non-credit classes).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L66</td>
+        <td class="col-code"><code>needed = ceil((0.75*tot - att)/0.25)</code></td>
+        <td class="col-expl">Derived from target condition: <code>(att + x) / (tot + x) &gt;= 0.75</code>. Solving for <code>x</code> yields <code>x &gt;= (0.75*tot - att) / 0.25</code>. Indicates minimum consecutive classes to attend to lift attendance above debarment.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L72</td>
+        <td class="col-code"><code>skips = floor((att - 0.78*tot)/0.78)</code></td>
+        <td class="col-expl">Derived from skip condition: <code>att / (tot + k) &gt;= 0.78</code>. Solving for <code>k</code> yields <code>k &lt;= (att - 0.78*tot) / 0.78</code>. Taking the floor yields the exact maximum consecutive classes student can miss while staying ≥78.0%.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.4 Algorithm 4: Reverse End-Term Grade Target Calculator</h2>
+<p>
+  <b>File:</b> <code>analyzer.py</code> (Lines 48–70)<br>
+  <b>Objective:</b> Inverts internal marks and total evaluation schema to compute the exact minimum score required on the external end-term theory paper to achieve A+ (90%), A (80%), and B+ (70%).
+</p>
+
+<pre><code>def calculate_targets(self) -> Dict[str, Optional[float]]:
+    """Calculate minimum external exam marks needed for A+, A, and B+ grades."""
+    if self.internal_marks is None or self.internal_max is None or self.internal_max &lt;= 0:
+        return {"A+": None, "A": None, "B+": None}
+    ext_max = 100.0 - self.internal_max
+    if ext_max &lt;= 0:
+        return {"A+": None, "A": None, "B+": None}
+    targets = {}
+    for grade, threshold in [("A+", 90.0), ("A", 80.0), ("B+", 70.0)]:
+        needed = threshold - self.internal_marks
+        if needed &lt;= 0:
+            targets[grade] = 0.0  # Already mathematically secured
+        elif needed &gt; ext_max:
+            targets[grade] = None  # Mathematically impossible even with 100% on theory
+        else:
+            targets[grade] = round(needed, 1)
+    return targets</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Boundary Handling</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L52</td>
+        <td class="col-code"><code>ext_max = 100.0 - self.internal_max</code></td>
+        <td class="col-expl">Computes external paper weight. In Amity's evaluation model, total course score is out of 100. Internal marks out of 40 imply a 60-mark external theory paper.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L57</td>
+        <td class="col-code"><code>needed = threshold - self.internal_marks</code></td>
+        <td class="col-expl">Computes point deficit to reach grade threshold (e.g. 90.0 for A+).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L58</td>
+        <td class="col-code"><code>if needed &lt;= 0: targets[grade] = 0.0</code></td>
+        <td class="col-expl">Handles courses where high internal assessment scores have already mathematically secured the target grade regardless of external paper score.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L60</td>
+        <td class="col-code"><code>elif needed &gt; ext_max: targets[grade] = None</code></td>
+        <td class="col-expl">Flags impossible grades (renders as "N/A" on Telegram). If a student has 25/40 internals and external is 60, achieving A+ (90) requires 65/60, which is mathematically impossible.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.5 Algorithm 5: Examination Datesheet & Seating Plan Venue Parser</h2>
+<p>
+  <b>File:</b> <code>analyzer.py</code> (Lines 423–485)<br>
+  <b>Objective:</b> Extracts datesheet schedules, paper timings, dynamic countdown days, and multi-line venue seating allocation details (Block, Floor, Room, Seat, Gate) from Amizone's Examination tab.
+</p>
+
+<pre><code>@staticmethod
+def parse_exam_schedule(clean_text: str) -> List[ExamRecord]:
+    """Parse exam dates, subjects, times, and dynamically compute days remaining relative to current date."""
+    lines = [l.strip() for l in clean_text.splitlines() if l.strip()]
+    exams: List[ExamRecord] = []
+    date_re = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+    code_re = re.compile(r"^[A-Z]{2,6}\d{2,4}[A-Z]?$")
+    now = datetime.now()
+
+    for i, l in enumerate(lines):
+        if date_re.match(l):
+            exam_date_str = l
+            time_str = lines[i + 1] if i + 1 &lt; len(lines) and ":" in lines[i + 1] else ""
+            title = lines[i - 1] if i &gt;= 1 else "Course"
+            code = lines[i - 2] if i &gt;= 2 else "EXAM"
+
+            if not code_re.match(code.strip().upper()):
+                continue
+
+            mode = "Regular"
+            seating_parts = []
+            for j in range(i, min(i + 8, len(lines))):
+                lower_line = lines[j].lower()
+                if "exam mode" in lower_line:
+                    mode = lines[j].split(":")[-1].strip()
+                elif any(k in lower_line for k in ["room", "block", "hall", "seat", "location", "campus entry", "gate"]):
+                    cleaned_line = lines[j].strip()
+                    if cleaned_line and cleaned_line not in seating_parts:
+                        seating_parts.append(cleaned_line)
+            seating = " • ".join(seating_parts) if seating_parts else None
+
+            try:
+                exam_dt = datetime.strptime(exam_date_str, "%d/%m/%Y")
+                delta_days = (exam_dt.date() - now.date()).days
+            except Exception:
+                delta_days = 999
+
+            if delta_days &lt; 0:
+                status = "✅ Completed"
+            elif delta_days == 0:
+                status = "🔥 TODAY"
+            elif delta_days == 1:
+                status = "⚡ TOMORROW"
+            else:
+                status = f"⏳ In {delta_days} days"
+
+            exams.append(
+                ExamRecord(
+                    code=code.strip().upper(),
+                    title=title.strip(),
+                    date=exam_date_str,
+                    time=time_str,
+                    mode=mode,
+                    days_until=delta_days,
+                    status=status,
+                    seating=seating,
+                )
+            )
+
+    exams.sort(key=lambda x: x.days_until)
+    return exams</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Boundary Handling</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L427</td>
+        <td class="col-code"><code>date_re = re.compile(r"^\d{2}/\d{2}/\d{4}$")</code></td>
+        <td class="col-expl">Anchors row scanning on DD/MM/YYYY date tokens. Acts as the primary synchronizer for Amizone's ASP.NET tabular datesheet stream.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L435-439</td>
+        <td class="col-code"><code>code_re.match(code.strip().upper())</code></td>
+        <td class="col-expl">Validates preceding tokens against course code conventions (e.g., <code>CSIT248</code>, <code>MATH125</code>), rejecting numerical or tabular artifacts.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L448-453</td>
+        <td class="col-code"><code>any(k in lower_line for k in ["room", "block", ...])</code></td>
+        <td class="col-expl">Multi-token window scan inspecting up to 8 subsequent lines. Captures compound seating records (e.g. <code>Location :- Block - I2 , Fourth Floor , Room No -405 • Campus Entry :- From Gate No : 2</code>) while deduplicating redundant strings.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L460-468</td>
+        <td class="col-code"><code>delta_days = (exam_dt.date() - now.date()).days</code></td>
+        <td class="col-expl">Dynamic countdown computation. Classifies papers into past (<code>✅ Completed</code>), urgent (<code>🔥 TODAY</code>, <code>⚡ TOMORROW</code>), and future (<code>⏳ In N days</code>).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L483</td>
+        <td class="col-code"><code>exams.sort(key=lambda x: x.days_until)</code></td>
+        <td class="col-expl">Chronological ordering ensures the most immediate upcoming exam is displayed first in bot responses and alert digests.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.6 Algorithm 6: Examination Schedule & Venue Telegram Dispatcher</h2>
+<p>
+  <b>File:</b> <code>telegram_bot.py</code> (Lines 340–420)<br>
+  <b>Objective:</b> Formats upcoming exam schedules, scannable physical venue allocations (Block, Floor, Room, Gate), and completed papers into an executive, mobile-friendly Telegram payload with 1-tap inline button callbacks.
+</p>
+
+<pre><code>def handle_exam(self, msg_id: int) -> None:
+    """Handle /exam, /exams, /datesheet, and /venue commands (Cleaned Venue & Zero Leading Blank Line)."""
+    from analyzer import ContentAnalyzer
+
+    exam_tab = self.db.get_tab("Exam Schedule") or self.db.get_tab("Examination")
+    clean_text = exam_tab.get("clean_text", "") if exam_tab else ""
+    exams = ContentAnalyzer.parse_exam_schedule(clean_text) if clean_text else []
+
+    upcoming_exams = [e for e in exams if e.days_until &gt;= 0]
+    completed_exams = [e for e in exams if e.days_until &lt; 0]
+
+    lines = ["📝 <b>EXAM SCHEDULE & VENUE</b>\n"]
+    if upcoming_exams:
+        lines.append("<b>⏳ UPCOMING</b>")
+        for i, e in enumerate(upcoming_exams):
+            alias = self.course_aliases.get(e.code, e.code)
+            loc, gate = self.format_clean_venue(e.seating)
+            time_12h = self.format_time_12h(e.time)
+            bullet = "👉" if i == 0 else "• "
+            lines.append(f"{bullet} <b>{alias} ({e.code})</b> — {e.status}")
+            lines.append(f"   🗓️ {e.date} • <b>{time_12h}</b>")
+            lines.append(f"   📍 {loc}")
+            if gate:
+                lines.append(f"   🚪 Entry: {gate}")
+            lines.append("")
+
+    if completed_exams:
+        lines.append(f"<b>✅ COMPLETED ({len(completed_exams)})</b>")
+        comp_rows = [f"{e.date[:5]}  {self.course_aliases.get(e.code, e.code)[:8]:&lt;8} {e.code}" for e in completed_exams]
+        # Zero leading blank line after code tag preserves all 3 preview lines
+        lines.append(f"&lt;blockquote expandable&gt;&lt;code&gt;" + "\n".join(comp_rows) + "&lt;/code&gt;&lt;/blockquote&gt;\n")
+
+    lines.append(f"&lt;i&gt;Synced {self.get_cache_freshness()}&lt;/i&gt;")
+    buttons = {"inline_keyboard": [[{"text": "🎯 View Targets", "callback_data": "cmd_targets"}, {"text": "🔄 Sync Now", "callback_data": "cmd_now"}]]}
+    self.send_message("\n".join(lines), reply_to_message_id=msg_id, reply_markup=buttons)</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Lines</th><th>Source Code Element</th><th>Algorithmic Explanation & Design Rationale</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">L355</td>
+        <td class="col-code"><code>loc, gate = self.format_clean_venue(e.seating)</code></td>
+        <td class="col-expl">Regex token cleaner isolates Block, Floor, and Room from raw ASP.NET strings, formatting them into scannable lines while stripping redundant prefixes.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L356</td>
+        <td class="col-code"><code>time_12h = self.format_time_12h(e.time)</code></td>
+        <td class="col-expl">Converts 24-hour timestamp (e.g. <code>14:00</code>) to intuitive 12-hour student convention (<code>2:00 PM</code>).</td>
+      </tr>
+      <tr>
+        <td class="col-line">L369</td>
+        <td class="col-code"><code>&lt;blockquote expandable&gt;&lt;code&gt;...&lt;/code&gt;&lt;/blockquote&gt;</code></td>
+        <td class="col-expl">Eliminates leading newlines after <code>&lt;code&gt;</code>, preventing wasted blank lines in Telegram's 3-line preview box.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L372</td>
+        <td class="col-code"><code>Synced {self.get_cache_freshness()}</code></td>
+        <td class="col-expl">Computes dynamic relative cache age against SQLite database timestamps, alerting the student immediately if data is stale.</td>
+      </tr>
+      <tr>
+        <td class="col-line">L373</td>
+        <td class="col-code"><code>reply_markup={"inline_keyboard": [...]}</code></td>
+        <td class="col-expl">Attaches native 1-tap Telegram interactive buttons. Dispatches callback queries back to the bot loop with zero manual typing.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="item-divider">
+
+<h2>6.7 Algorithm 7: In-Memory What-If Simulator &amp; Live Countdown Ticker</h2>
+<p>
+  <b>File:</b> <code>menu_bar/AmizoneMenuBar.swift</code> (Lines 190–330)<br>
+  <b>Objective:</b> Enables risk-free What-If bunk/attend simulation directly on native SwiftUI circular rings while recomputing exact second-by-second exam countdowns from cached datesheet entries.
+</p>
+
+<pre><code>func effectiveStats(for course: CourseItem) -&gt; (attended: Int, total: Int, percentage: Double, offset: Int) {
+    let offset = simOffsets[course.courseCode] ?? 0
+    if offset == 0 {
+        return (course.attended, course.total, course.percentage, 0)
+    }
+    let att = offset &lt; 0 ? course.attended : course.attended + offset
+    let tot = course.total + abs(offset)
+    let pct = tot &gt; 0 ? (Double(att) / Double(tot)) * 100.0 : 0.0
+    return (att, tot, pct, offset)
+}
+
+func liveCountdownText(for exam: ExamItem, compact: Bool = false) -&gt; String? {
+    guard let target = exam.examStartDate() else { return nil }
+    let diff = Int(target.timeIntervalSince(now))
+    if diff &lt;= 0 { return diff &gt; -10800 ? "LIVE NOW" : "COMPLETED" }
+    let days = diff / 86400
+    let hrs = (diff % 86400) / 3600
+    let mins = (diff % 3600) / 60
+    let secs = diff % 60
+    if compact { return days &gt; 0 ? "\(days)d \(hrs)h" : (hrs &gt; 0 ? "\(hrs)h \(mins)m" : "\(mins)m") }
+    return days &gt; 0
+        ? String(format: "%dd %02dh %02dm %02ds", days, hrs, mins, secs)
+        : String(format: "%02dh %02dm %02ds", hrs, mins, secs)
+}</code></pre>
+
+<div class="avoid-break">
+  <table class="code-walk-table">
+    <thead><tr><th>Symbol</th><th>Source Code Element</th><th>Algorithmic Explanation &amp; UX Guarantee</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-line">What-If Math</td>
+        <td class="col-code"><code>simOffsets[course.courseCode]</code></td>
+        <td class="col-expl">Isolated in-memory dictionary mapping course codes to integer offsets (<code>-25...25</code>). Negative integers add missed classes to <code>total</code> only; positive integers add to both <code>attended</code> and <code>total</code>, leaving <code>amizone_tabs.db</code> untouched.</td>
+      </tr>
+      <tr>
+        <td class="col-line">Safe Skips Sync</td>
+        <td class="col-code"><code>safeSkipsLabel(attended: eff.attended, ...)</code></td>
+        <td class="col-expl">Feeds simulated fractions into the exact 78% buffer formula, dynamically transitioning ring color and capsule text from green (<code>+10 safe</code>) to red (<code>Need 2</code>) as hypothetical absences cross thresholds.</td>
+      </tr>
+      <tr>
+        <td class="col-line">Live Ticker</td>
+        <td class="col-code"><code>target.timeIntervalSince(now)</code></td>
+        <td class="col-expl">Recomputed on a 1-second timer: displays calm <code>12h 36m</code> in the Menu Bar tray pill while ticking exact <code>12h 36m 56s</code> inside the popover hero and Exams cards.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

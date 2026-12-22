@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & logs
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.lock
+debug_output/
+config.yaml
+
+# macOS
+.DS_Store
+
+# Local plist
+*.plist
+
+# Compiled macOS Menu Bar App bundle
+menu_bar/*.app/
+
+# Cloud bot runtime state files
+mac_watchdog_state.json
+mac_pending_queue.json
+
+# Generated runtime academic snapshots & local HTML dashboard
+sync_snapshot.json
+dashboard.html

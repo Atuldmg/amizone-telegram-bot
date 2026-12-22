@@ -1,0 +1,309 @@
+<!-- SECTION 7: TEST SUITE BREAKDOWN & MAINTENANCE GUIDE -->
+<h1 class="chapter-start">Section 7: Test Suite Breakdown & Maintenance Guide</h1>
+
+<h2>7.1 Comprehensive Test Suite Breakdown (55 Tests, All Passing)</h2>
+<p>
+  Audit, parsing, diffing, snapshot merge, notification, interactive bot commands, and cloud API payload logic is verified by 55 automated unit tests implemented in <code>tests/test_auditor.py</code> (1,900 lines). Executed via <code>pytest tests/test_auditor.py</code>, all 55 tests pass in ~1.6 seconds (0 warnings). Note: <code>pytest</code> verifies backend audit &amp; API logic—not visual rendering or browser animations.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Test Class</th>
+      <th style="width: 30%;">Test Method Name</th>
+      <th style="width: 45%;">Verification Scope & Regression Guard</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><b>Lifecycle & Diffing</b></td>
+      <td><code>test_first_scan_creates_baseline</code></td>
+      <td>Ensures the initial audit populates SQLite baselines without triggering false-positive "changed" alerts.</td>
+    </tr>
+    <tr>
+      <td><code>test_second_identical_scan_unchanged</code></td>
+      <td>Verifies that identical subsequent scans mark all tabs UNCHANGED and suppress redundant notifications.</td>
+    </tr>
+    <tr>
+      <td><code>test_modified_tab_triggers_changed</code></td>
+      <td>Validates that modified DOM content produces a CHANGED status and isolates exact diff lines via <code>difflib</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="6"><b>Triage Rules</b></td>
+      <td><code>test_courses_low_attendance_rule</code></td>
+      <td>Asserts that attendance &lt;78% raises a high-priority warning flag with safe skip buffer calculation.</td>
+    </tr>
+    <tr>
+      <td><code>test_courses_high_attendance_no_alerts</code></td>
+      <td>Confirms that attendance ≥78% produces zero false alerts and remains quiet.</td>
+    </tr>
+    <tr>
+      <td><code>test_examination_alerts</code></td>
+      <td>Validates date sheet, exam schedule, and admit card release detection.</td>
+    </tr>
+    <tr>
+      <td><code>test_fees_pending_due_alerts</code></td>
+      <td>Tests regex word-boundary detection of unpaid fees, amount due, and late fines.</td>
+    </tr>
+    <tr>
+      <td><code>test_holidays_and_calendar_parsing</code></td>
+      <td>Verifies extraction of university calendar holidays and scheduled breaks in the current month.</td>
+    </tr>
+    <tr>
+      <td><code>test_faculty_parsing_and_alerts</code></td>
+      <td>Ensures notices from faculty and class cancellation announcements trigger urgent alerts.</td>
+    </tr>
+    <tr>
+      <td><b>Database Layer</b></td>
+      <td><code>test_database_crud</code></td>
+      <td>Exercises SQLite WAL connection, table creation, tab upsert, course tracking, and <code>bot_state</code> key-value pairs.</td>
+    </tr>
+    <tr>
+      <td rowspan="6"><b>Notifier & Embeds</b></td>
+      <td><code>test_plaintext_report_formatting</code></td>
+      <td>Verifies clean terminal ANSI report rendering for debugging sessions.</td>
+    </tr>
+    <tr>
+      <td><code>test_html_report_formatting</code></td>
+      <td>Validates standalone executive <code>dashboard.html</code> formatting.</td>
+    </tr>
+    <tr>
+      <td><code>test_dry_run_dispatch_does_not_call_system</code></td>
+      <td>Confirms <code>--dry-run</code> performs diff analysis without modifying DB or sending external webhooks.</td>
+    </tr>
+    <tr>
+      <td><code>test_discord_status_alert</code></td>
+      <td>Tests Discord webhook payload construction, color coding, and embed field formatting.</td>
+    </tr>
+    <tr>
+      <td><code>test_telegram_report_formatting</code></td>
+      <td>Enforces strict ≤25 column character budget inside native expandable code blockquotes.</td>
+    </tr>
+    <tr>
+      <td><code>test_telegram_in_place_edit</code></td>
+      <td>Validates in-place pinned dashboard updates via <code>editMessageText</code> with plain-text fallback.</td>
+    </tr>
+    <tr>
+      <td rowspan="4"><b>Credentials & CLI</b></td>
+      <td><code>test_save_and_get_credentials_mock</code></td>
+      <td>Verifies hardware-backed macOS Keychain credential storage via <code>keyring</code>.</td>
+    </tr>
+    <tr>
+      <td><code>test_empty_credentials_rejected</code></td>
+      <td>Asserts that empty or missing usernames/passwords raise clean validation errors.</td>
+    </tr>
+    <tr>
+      <td><code>test_cli_help_flag</code></td>
+      <td>Validates CLI argument parsing (<code>--headed</code>, <code>--dry-run</code>, <code>--no-notes</code>, <code>--bot</code>).</td>
+    </tr>
+    <tr>
+      <td><code>test_examination_results_isolation</code></td>
+      <td>Guarantees examination marks never leak into or corrupt daily schedule tables.</td>
+    </tr>
+    <tr>
+      <td rowspan="5"><b>v3.2 Copilot Features</b></td>
+      <td><code>test_grade_target_calculation</code></td>
+      <td>Verifies external exam theory marks needed for A+ (90%), A (80%), and B+ (70%) out of external max.</td>
+    </tr>
+    <tr>
+      <td><code>test_seating_plan_parsing</code></td>
+      <td>Tests multi-token regex extraction of exam Block, Floor, Room, and Seat allocation strings.</td>
+    </tr>
+    <tr>
+      <td><code>test_pending_classes_detection</code></td>
+      <td>Validates cross-referencing of held lectures against attendance records to flag unmarked classes.</td>
+    </tr>
+    <tr>
+      <td><code>test_sleep_wake_network_debounce</code></td>
+      <td>Simulates macOS Wi-Fi reconnect latency, asserting graceful DNS resolution without socket crash.</td>
+    </tr>
+    <tr>
+      <td><code>test_telegram_bot_assistant_simulation</code></td>
+      <td>End-to-end integration test simulating student commands: <code>/status</code>, <code>/predict</code>, <code>/exam</code> (schedule & venue), <code>/targets</code>, <code>/schedule</code>, and <code>/fees</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="8"><b>v3.3 Hardening & Concurrency</b></td>
+      <td><code>test_quick_home_only_scan_skips_remaining_tabs</code></td>
+      <td>Asserts that <code>--home-only</code> stops crawling after the home dashboard and extracts attendance in ~4s.</td>
+    </tr>
+    <tr>
+      <td><code>test_home_scan_preserves_existing_exams_and_internals</code></td>
+      <td>Validates that quick scans update attendance while preserving existing exams, venues, and internal assessment marks.</td>
+    </tr>
+    <tr>
+      <td><code>test_home_summary_tier_table_does_not_trigger_course_0_alert</code></td>
+      <td>Confirms Amizone home tier summary widget (<code>'75% to 85%' | '0'</code>) is ignored and never parsed as low attendance course <code>'0'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>test_send_telegram_change_alert_empty_deltas_returns_false</code></td>
+      <td>Guarantees that empty delta lists immediately abort without emitting false <code>(0 change(s))</code> alerts.</td>
+    </tr>
+    <tr>
+      <td><code>test_process_lock_mutual_exclusion</code></td>
+      <td>Verifies that <code>ProcessLock</code> provides mutual exclusion against concurrent Playwright and SQLite executions.</td>
+    </tr>
+    <tr>
+      <td><code>test_html_to_discord_markdown_converts_tags</code></td>
+      <td>Validates automatic regex translation of HTML formatting (<code>&lt;b&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;a&gt;</code>) into clean Discord Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>test_date_rollover_and_empty_placeholders_are_ignored</code></td>
+      <td>Ensures calendar date patterns, weekday strings, clock times, and empty calendar placeholders are classified as ignorable noise.</td>
+    </tr>
+    <tr>
+      <td><code>test_midnight_date_rollover_does_not_trigger_changed_status</code></td>
+      <td>Guarantees that when Amizone DOM changes solely due to midnight date rollover, the tab status reverts to UNCHANGED with zero notifications.</td>
+    </tr>
+    <tr>
+      <td rowspan="14"><b>v3.4–v3.7 Cockpit, Cloud Widget &amp; Bots</b></td>
+      <td><code>test_scheduled_audit_defers_when_lid_closed</code></td>
+      <td>Skips automatic crawls when laptop lid/sleep guard indicates closed display state.</td>
+    </tr>
+    <tr>
+      <td><code>test_catchup_scan_detects_missed_slot_and_ignores_recent_sync</code></td>
+      <td>Triggers wake catch-up only when a scheduled 6-hour interval was genuinely missed.</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bot_queues_scan_even_when_mac_sleeping</code></td>
+      <td>Verifies <code>/api/widget/trigger</code> queues scans cleanly when Mac bridge heartbeat is offline.</td>
+    </tr>
+    <tr>
+      <td><code>test_same_day_finished_exam_rolls_over_to_completed</code></td>
+      <td>Ensures exams completed earlier the same day roll out of active hero countdown after finish time.</td>
+    </tr>
+    <tr>
+      <td><code>test_android_widget_api_builds_rings_period_and_trigger</code></td>
+      <td>Verifies <code>build_widget_payload()</code> courses, active/next period, and trigger state shapes.</td>
+    </tr>
+    <tr>
+      <td><code>test_parse_holidays_calendar_tab_formats</code></td>
+      <td>Validates extraction across month calendar HTML structures and <code>is_current_month</code> flags.</td>
+    </tr>
+    <tr>
+      <td><code>test_widget_dynamic_thresholds_and_month_holidays</code></td>
+      <td>Verifies dynamic thresholds (78%/85%) and strict exclusion of off-month calendar items.</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bot_health_ping_watchdog_and_nudges</code></td>
+      <td>Covers <code>/health</code> external ping metrics, bridge offline watchdog, and smart exam nudges.</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bridge_startup_sync_pushes_newer_snapshot_and_config_meta</code></td>
+      <td>Confirms <code>cloud_bridge.py</code> pushes fresher local snapshots &amp; aliases immediately at startup.</td>
+    </tr>
+    <tr>
+      <td><code>test_widget_marks_summary_fees_tab_and_change_alerts</code></td>
+      <td>Verifies <code>marks_summary</code>, fee alert flags, and <code>recent_changes</code> payload fields.</td>
+    </tr>
+    <tr>
+      <td><code>test_notifier_snapshot_exports_fee_alerts_and_recent_changes</code></td>
+      <td>Ensures <code>Notifier</code> exports structured fee alert arrays and diff change deltas to snapshot JSON.</td>
+    </tr>
+    <tr>
+      <td><code>test_android_widget_manifest_and_png_icons</code></td>
+      <td>Confirms PWA manifest metadata and presence/serving of all 4 PNG icons (<code>192</code>, <code>512</code>, <code>maskable</code>, <code>apple-touch</code>).</td>
+    </tr>
+    <tr>
+      <td><code>test_cloud_bot_telegram_and_discord_interactive_upgrades</code></td>
+      <td>Covers Telegram/Discord interactive <code>/predict</code> skip buttons, Discord component callbacks, in-place edits, fee notes, and notifier inline keyboards.</td>
+    </tr>
+    <tr>
+      <td><code>test_extract_courses_merges_internal_marks_from_my_courses</code></td>
+      <td>Ensures <code>My Courses</code> internal marks are preserved when <code>Home</code> tab already populated attendance counts.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="item-divider">
+
+<h2>7.2 Portal Maintenance & Troubleshooting Guide</h2>
+
+<h3>1. Updating Amizone DOM Selectors</h3>
+<p>
+  When Amity University updates its ASP.NET frontend markup, selectors in <code>crawler.py</code> may need updating:
+</p>
+<ul>
+  <li><b>Login Fields:</b> Maintained in <code>AmizoneCrawler._login()</code>. Targets <code>#_UserName</code>, <code>#_Password</code>, and <code>#login_submit</code>. If Amity changes field IDs, update line 180 of <code>crawler.py</code>.</li>
+  <li><b>Sidebar Navigation:</b> Maintained in <code>AmizoneCrawler._extract_available_tabs()</code>. Queries <code>ul.nav.nav-list &gt; li &gt; a, .sidebar-menu a</code>. Run <code>python3 main.py --debug-selectors</code> to capture screenshots and dump discovered DOM elements to <code>debug_selectors/</code>.</li>
+  <li><b>Timetable Widget:</b> Located on the Home dashboard under <code>.my-classes, #my-classes, div.col-md-6:has-text('My Classes')</code>. Next-day button is selected via <code>.fc-next-button, button:has-text('▶')</code>.</li>
+</ul>
+
+<h3>2. Adding New Priority Tabs</h3>
+<p>
+  To add a new portal tab to the prioritized 15-second audit routine:
+</p>
+<ol>
+  <li>Open <code>config.yaml</code> and add the exact tab title under <code>rules.priority_tabs</code>:
+    <pre><code>rules:
+  priority_tabs:
+    - "Home"
+    - "My Courses"
+    - "Fee Details"
+    - "Digital Library"  # &lt;-- New tab added here</code></pre>
+  </li>
+  <li>If the tab contains specialized tables, add a parsing method in <code>analyzer.py</code> following the <code>parse_courses</code> pattern.</li>
+  <li>Run <code>pytest tests/</code> to verify regression safety before deploying.</li>
+</ol>
+
+<h3>3. Rotating Student Credentials in macOS Keychain</h3>
+<p>
+  To update student portal credentials securely without touching any plaintext configuration files or code:
+</p>
+<pre><code># Run the interactive credential utility
+/Users/aryan/.amizone-venv/bin/python3 setup_credentials.py
+
+# When prompted, enter your student Username and Password.
+# Credentials are automatically encrypted and vaulted into macOS Keychain.</code></pre>
+
+<h3>4. Managing Background LaunchAgents</h3>
+<p>
+  To inspect, stop, or reload the background daemon processes:
+</p>
+<pre><code># Check daemon status
+launchctl list | grep amizone
+
+# Reload Telegram Interactive Assistant
+launchctl unload ~/Library/LaunchAgents/com.amizone.bot.plist
+launchctl load ~/Library/LaunchAgents/com.amizone.bot.plist
+
+# Inspect live stderr logs
+tail -f /tmp/com.amizone.bot.stderr.log
+tail -f /tmp/com.amizone.auditor.stderr.log</code></pre>
+
+<hr class="item-divider">
+
+<h2>7.3 Security &amp; Operations</h2>
+
+<h3>1. Authentication &amp; Secret Hygiene</h3>
+<ul>
+  <li><b>Endpoint Protection:</b> In <code>cloud_bot.py</code>, <code>/widget</code>, <code>/api/widget</code>, and <code>/api/widget/trigger</code> require a valid <code>SYNC_SECRET</code> (<code>?secret=</code> or <code>X-Sync-Secret</code> header) checked by <code>_verify_widget_secret()</code>, returning HTTP <code>403</code> on missing or invalid tokens. Only the four static PWA PNG icons under <code>/widget/{icon_name}</code> and public manifest metadata are served without secrets.</li>
+  <li><b>Credential &amp; Config Hygiene:</b> Portal credentials stay in macOS Keychain via <code>keyring</code>; <code>config.yaml</code> is listed in <code>.gitignore</code> and verified absent from Git history (<code>git log --all --full-history -- config.yaml</code> is empty); the upstream GitHub repository is private (verified via unauthenticated HTTPS returning <code>404</code>).</li>
+</ul>
+
+<h3>2. Git Safety Points, Commit Lineage &amp; Rollback Procedure</h3>
+<p>Annotated/lightweight local safety tags and verified branch commits provide instant non-destructive rollback:</p>
+<table>
+  <thead><tr><th style="width: 18%;">Commit / Tag</th><th style="width: 24%;">Ref / Scope</th><th style="width: 58%;">Change Summary</th></tr></thead>
+  <tbody>
+    <tr><td><code>5cb7694</code></td><td>Tag <code>pre-redesign</code></td><td>Pre-redesign baseline snapshot prior to Study Cockpit UI changes.</td></tr>
+    <tr><td><code>fb4f3d6</code></td><td>Tag <code>redesign-live</code></td><td>Study Cockpit redesign across <code>/widget</code> PWA, desktop, <code>dashboard.html</code>, and Mac menu bar.</td></tr>
+    <tr><td><code>3aa4164</code></td><td><code>main</code> (pre-Step 1)</td><td>Removed spurious amber low-buffer warning on ≥green attendance courses.</td></tr>
+    <tr><td><code>613501b</code>, <code>5281568</code></td><td>Steps 1 &amp; 2</td><td>Attendance rings/marks count-ups; in-place What-If simulation deltas &amp; badge morph.</td></tr>
+    <tr><td><code>43118ff</code>, <code>b12793b</code></td><td>Cleanup fixes</td><td>Excluded <code>is_current_month: false</code> calendar entries; untracked <code>dashboard.html</code>.</td></tr>
+    <tr><td><code>41aefb7</code>, <code>33da7c1</code></td><td>Tag <code>motion-step3</code> + fix</td><td>Sliding tab pill, crossfade, 40ms stagger cards; restored 2-decimal ring precision.</td></tr>
+    <tr><td><code>f916421</code>, <code>dca6fcf</code></td><td>Steps 4 &amp; 5</td><td>Per-digit countdown tick, ≤1d urgency pulse, sync spinner/check/Retry, shimmer, collapsibles.</td></tr>
+    <tr><td><code>760d29b</code>, <code>ad3d8d5</code></td><td>Fix + Step 6 (<code>main</code>)</td><td>Applied <code>--demo-sync</code> in static preview; Timetable now marker, <code>vibrate(10)</code>, desktop hover lift.</td></tr>
+    <tr><td><code>71d7c3b</code></td><td>Branch <code>feat/glass</code></td><td>Native <code>.regularMaterial</code> glass popover background with solid Reduce Transparency fallback.</td></tr>
+    <tr><td><code>94118d8</code></td><td><code>main</code> (v3.6)</td><td>Interactive Discord/Telegram <code>/predict</code> skip buttons, component navigation, fee notes, and emoji-free command previews.</td></tr>
+    <tr><td><code>b7199a7</code>, <code>ee648b7</code></td><td><code>main</code></td><td>Merged <code>My Courses</code> internal marks across tabs; cleared modal backdrops, added JS click fallback &amp; <code>My Calendar</code> FullCalendar extraction.</td></tr>
+    <tr><td><code>fae07a5</code></td><td><code>main</code> (HEAD, v3.7)</td><td>Deduplicated holidays with <code>E, d MMM</code> dates, noise-filtered alerts, and tab-badged alert cards across Mac &amp; Cloud PWA.</td></tr>
+  </tbody>
+</table>
+<p><b>Non-Destructive Rollback:</b> Render auto-deploys from <code>origin/main</code>. Roll back either in the Render Dashboard (redeploy previous passing build) or via Git using <code>git revert --no-commit &lt;target-tag&gt;..HEAD &amp;&amp; git commit -m "revert: ..." &amp;&amp; git push origin main</code>—never rewrite pushed history with force-push.</p>
+
+<h3>3. Testing Scope &amp; Known Limitations</h3>
+<ul>
+  <li><b>Automated Coverage Scope:</b> The 55 tests in <code>tests/test_auditor.py</code> validate scraper parsing, diffing, math formulas, notifiers, interactive bot callbacks, and widget API JSON—not browser rendering or SwiftUI motion. Web/PWA responsive UI, What-If rapid-tap/refresh persistence, contrast, reduced-motion, and Steps 1–6 animations were verified via dedicated Chromium Playwright scripts at <code>390×844</code> and <code>1280×820</code> stored outside the repo in the agent scratch directory.</li>
+  <li><b>Verified vs. Static-Only Caveats:</b> <code>AmizoneMenuBar.swift</code> compiles cleanly with <code>swiftc</code>, and visual states/contrast were verified across <code>--render-preview</code> (<code>ImageRenderer</code>) PNGs. Interactive Mac hover lift, continuous SwiftUI spinning/breathing animations, and live desktop behind-window <code>NSPopover</code> translucency were validated by build + static previews rather than interactive desktop clicking.</li>
+  <li><b>Unchanged / Out-of-Scope Surfaces:</b> Android KWGT widgets consume untouched <code>/api/widget</code> JSON fields and do not inherit Web PWA styling or motion. A future Tasks &amp; Deadlines feature was investigated (persistence options analyzed) and intentionally <b>not</b> implemented.</li>
+</ul>

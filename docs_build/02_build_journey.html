@@ -1,0 +1,187 @@
+<!-- SECTION 2: HOW IT WAS MADE & LIFECYCLE TRACE -->
+<h1 class="chapter-start">Section 2: How It Was Made (End-to-End Build Journey)</h1>
+
+<h2>2.1 The Chronological Build Journey</h2>
+<p>
+  The architecture of <b>AmizoneAuditor</b> evolved across nine engineering phases, moving from an ad-hoc local script to an autonomous background copilot, adaptive Study Cockpit UI, 60fps GPU motion layer, and native macOS glass vibrancy:
+</p>
+
+<h3>Phase 1: Raw Prototype & Authentication Feasibility</h3>
+<p>
+  Initial exploration revealed that Amizone cannot be scraped via standard HTTP libraries (such as <code>requests</code>, <code>httpx</code>, or <code>urllib</code>) due to ASP.NET architecture: dynamic <code>__VIEWSTATE</code>, <code>__EVENTVALIDATION</code>, and client-side JavaScript session initialization. Playwright was selected to control a real Chromium instance, executing a headless login, handling the ASP.NET form postback, and persisting session cookies.
+</p>
+
+<h3>Phase 2: Differential State Tracking & Content Sanitization</h3>
+<p>
+  Direct DOM scraping yielded noisy, false-positive change alerts due to real-time clock widgets, CSRF tokens, and dynamic session IDs in the HTML markup. To achieve deterministic change detection:
+</p>
+<ul>
+  <li>A robust HTML cleaner was developed in <code>analyzer.py</code> that strips script tags, styles, navigation bars, and whitespace artifacts.</li>
+  <li>Cleaned text was hashed using <b>SHA-256</b> and stored in a lightweight local <b>SQLite database</b>.</li>
+  <li>Whenever a tab's hash changes, <code>difflib.unified_diff</code> isolates the exact newly added or modified text lines, feeding only genuinely modified content into the rule engine.</li>
+</ul>
+
+<h3>Phase 3: Multi-Channel Executive Notifiers & Deduplication</h3>
+<p>
+  Once change detection was stable, rich formatting engines were built:
+</p>
+<ul>
+  <li><b>Telegram In-Place Editing:</b> Rather than spamming the student with dozens of consecutive messages, the bot updates a single pinned executive dashboard in-place using <code>editMessageText</code>.</li>
+  <li><b>Alert Deduplication:</b> A dedicated SQLite table (<code>seen_alerts</code>) tracks the hash of past notifications so students are never alerted twice for the same announcement or fee notice.</li>
+  <li><b>Discord Webhook Engine:</b> Formats structured, color-coded embeds with attendance warning thresholds (Green ≥78%, Amber 75–78%, Red &lt;75%).</li>
+</ul>
+
+<h3>Phase 4: Two-Way Interactive Copilot & Zero-Human Daemonization</h3>
+<p>
+  The fourth phase transformed the auditor from a passive scheduled script into an active 2-way AI assistant:
+</p>
+<ul>
+  <li>Implemented <code>telegram_bot.py</code> providing sub-second answers to student queries: <code>/status</code>, <code>/schedule</code>, <code>/exam</code>, <code>/predict</code>, <code>/fees</code>, and <code>/now</code>.</li>
+  <li>Engineered the <b>Sleep-Wake Network Debounce Guard</b> to prevent premature DNS failures when a MacBook opens its lid.</li>
+  <li>Resolved macOS launchd SSL certificate trust barriers by configuring explicit system root CA bundles (<code>/etc/ssl/cert.pem</code>).</li>
+  <li>Configured SQLite <b>Write-Ahead Logging (WAL)</b> to enable non-blocking concurrent reads and writes between the background scraper and the Telegram assistant.</li>
+</ul>
+
+<h3>Phase 5: 24/7 Cloud Assistant, Dual-Engine Cloud Bridge, & High-Concurrency Hardening</h3>
+<p>
+  The final production phase deployed the system to the cloud for zero-battery-drain 24/7 responsiveness:
+</p>
+<ul>
+  <li><b>24/7 Render Service:</b> Deployed <code>cloud_bot.py</code> serving both Discord HTTP interaction webhooks (zero-gateway) and Telegram webhooks from a single free-tier container (&lt;750 hrs/month).</li>
+  <li><b>Two-Way Cloud Bridge (<code>cloud_bridge.py</code>):</b> Established an outbound 15s heartbeat bridge behind home NAT, allowing Discord/Telegram slash commands (<code>/now</code>, <code>/quick</code>) to trigger immediate local scans on the user's Mac.</li>
+  <li><b>Kernel-Level Process Locking:</b> Added <code>ProcessLock</code> using <code>fcntl.flock</code> on <code>.crawl.lock</code> to prevent concurrent crawls (e.g. 8:00 PM scheduled launchd run colliding with on-demand user commands).</li>
+  <li><b>SQLite Concurrency &amp; Retry Resilience:</b> Scaled busy timeout to 30s with 5-attempt exponential backoff retries, ensuring database locks never crash an active audit.</li>
+  <li><b>False Alarm Suppression:</b> Hardened notification dispatch to reject 0-change alerts, filtered out Amizone dashboard attendance summary tier widgets (phantom course <code>'0'</code>), discarded midnight date rollovers (<code>November 25, 2026</code>), and translated Telegram HTML into clean Discord Markdown.</li>
+  <li><b>Optimized 4-Interval Daily Cadence:</b> Consolidated scheduled <code>launchd</code> runs to four strategic milestones (<code>12:00 AM</code>, <code>6:00 AM</code>, <code>12:00 PM</code>, <code>6:00 PM</code>) while leaving normal macOS hardware sleep behavior untouched.</li>
+</ul>
+
+<h3>Phase 6: Native macOS Menu Bar Companion Widget (SwiftUI + AppKit)</h3>
+<p>
+  To provide zero-click glanceability on macOS without opening a browser or chat app, the final phase added a standalone native Swift menu bar application (<code>menu_bar/AmizoneMenuBar.app</code>):
+</p>
+<ul>
+  <li><b>Menu Bar Status Pill:</b> Uses macOS <code>NSStatusItem</code> with <code>LSUIElement=true</code> (zero Dock icon) showing live status such as <code>CompMath in 12h 36m • 91.7%</code> directly beside Wi-Fi and Control Center.</li>
+  <li><b>Circular Attendance Rings &amp; Alignment:</b> Built custom Amizone-inspired circular progress rings using flat <code>.butt</code> strokes inside <code>50×50pt</code> rings paired with clean fixed-column alignment for attended fractions, safe-skip capsules, and internal marks.</li>
+  <li><b>Segmented Mini-Tabs &amp; Live Countdown Ticker:</b> Organized the translucent popover into <b>Overview</b>, <b>Timetable</b>, and <b>Exams</b> tabs, powered by a 1-second timer computing live <code>HH:MM:SS</code> exam countdowns and smart midnight schedule reconciliation.</li>
+  <li><b>Interactive In-Memory What-If Skip Stepper:</b> Added per-row <code>−</code> / <code>+</code> steppers letting students preview the exact attendance and safe-skip impact of missing or attending future lectures live in memory without modifying SQLite.</li>
+</ul>
+
+<h3>Phase 7: Study Cockpit Redesign (Cross-Surface Unification)</h3>
+<p>
+  Commit <code>fb4f3d6</code> unified visual hierarchy across the Cloud PWA (<code>/widget</code> in <code>cloud_bot.py</code>), macOS Menu Bar popover (<code>AmizoneMenuBar.swift</code>, widened to <code>460pt</code> with forced dark mode removed), and local <code>dashboard.html</code> wrapper (<code>write_dashboard_html</code> in <code>notifier.py</code>):
+</p>
+<ul>
+  <li><b>Responsive Multi-Surface Layout:</b> Cloud PWA switches from a mobile single-column cockpit (&lt;900px, fixed 5-tab bottom navigation bar) to a <code>1240px</code> desktop cockpit (≥900px, sticky <code>244px</code> sidebar + 2-column Overview grid).</li>
+  <li><b>Design Tokens:</b> Dark default canvas <code>#0B0E14</code>, surface <code>#131823</code>, elevated <code>#1B2232</code>, text primary/secondary/muted <code>#F3F6FC</code>/<code>#9BA6BD</code>/<code>#7C88A1</code>; Light theme canvas <code>#F4F6FA</code>, surface <code>#FFFFFF</code>, elevated <code>#EEF2F8</code>, text <code>#0F172A</code>/<code>#475569</code>/<code>#526075</code>; semantic green/amber/red/blue/slate tones; spacing <code>4/8/12/16/24px</code>; radii <code>8/12/16px</code>; typography scale <code>11/12.5/14/16/24px</code> with <code>tabular-nums</code>.</li>
+  <li><b>Light-Theme WCAG AA Contrast Audit:</b> Measured computed token contrast with Python luminance checks; darkened failing light colors to <code>text-muted: #526075</code>, <code>safe-text: #166534</code>, and <code>warn-text: #92400E</code> (≥4.5:1 small-text contrast).</li>
+  <li><b>Per-Tab Design:</b> <b>Overview</b> prioritizes the Next Exam hero (escalating urgency tone + "What you need in final theory" grade chips), attendance rows sorted lowest margin first, and a collapsed Exempt footnote; <b>Timetable</b> displays a vertical timeline and a unified off-day card; <b>Marks</b> adds score distribution + per-course bars; <b>Exams</b> separates Upcoming vs. collapsible Completed cards; <b>Fees</b> compacts clean standing rows with expandable verification details.</li>
+  <li><b>Reliability States &amp; Boundary Guarantee:</b> Added loading skeletons, explicit offline/error banners with Retry, and a ≥24h stale snapshot warning banner. Verified <code>git diff 5cb7694 -- crawler.py cloud_bridge.py analyzer.py setup_credentials.py</code> is empty (zero scraping/math/sync logic changes); <code>/api/widget</code> JSON keys remain unchanged, so Android KWGT home widgets stay unaffected and do <b>not</b> receive Web HTML UI changes.</li>
+</ul>
+
+<h3>Phase 8: GPU Motion Layer (Steps 1–6)</h3>
+<p>
+  Every transition animates only GPU-composited properties (<code>transform</code>, <code>opacity</code>, <code>stroke-dashoffset</code>, plus SwiftUI springs and <code>.contentTransition(.numericText())</code>), honors <code>prefers-reduced-motion</code> / <code>accessibilityReduceMotion</code>, and never replays on 60s background refreshes or 1s countdown ticks:
+</p>
+<ul>
+  <li><b>Step 1 (<code>613501b</code>) — Gauges &amp; Count-Ups:</b> SVG ring <code>stroke-dashoffset</code> fill (~<code>720–750ms</code> ease-out), percentage count-up, and Marks <code>scaleX</code> bars filling from zero (CSS/RAF + SwiftUI <code>overviewReveal</code>/<code>marksReveal</code>).</li>
+  <li><b>Step 2 (<code>5281568</code>) — What-If In-Place Deltas:</b> Replaced full <code>innerHTML</code> list rebuilds on <code>adj()</code> with targeted <code>updateCourseSimUI(code)</code> DOM updates (~<code>240ms</code> ring/number interpolation + <code>220ms</code> badge morph). Verified simulation state survives the 60s refresh and 10 rapid taps settle on the exact math result.</li>
+  <li><b>Step 3 (<code>41aefb7</code>) — Tabs &amp; Card Stagger:</b> Sliding active tab pill (CSS <code>translateX</code>/<code>Y</code> + SwiftUI <code>matchedGeometryEffect</code>), directional tab crossfade (~<code>210ms</code>), and <code>40ms</code>-stepped card stagger.</li>
+  <li><b>Step 4 (<code>f916421</code>) — Per-Digit Countdown &amp; Urgency Pulse:</b> Split <code>d/h/m/s</code> into per-character slots so only changing digits animate (<code>180ms</code> <code>cdDigitTick</code> / SwiftUI <code>AnimatedCountdownText</code>); added a phase-locked <code>2.5s</code> <code>opacity</code>+<code>scale</code> breathing border when ≤1 day remains.</li>
+  <li><b>Step 5 (<code>dca6fcf</code>, fix <code>760d29b</code>) — Sync Feedback, Shimmer &amp; Collapsibles:</b> Button rotation spinner → checkmark confirmation → <code>ALL CLEAR</code> glow ring, explicit Retry error states, <code>translateX</code> skeleton shimmer, and CSS <code>grid-template-rows: 0fr→1fr</code> / SwiftUI spring collapsibles (Exempt, Completed exams, Fee details).</li>
+  <li><b>Step 6 (<code>ad3d8d5</code>) — Timetable Now Marker, Haptics &amp; Hover:</b> Pulsing node halo + <code>scaleX</code> progress line on current/next lecture, feature-detected <code>navigator.vibrate(10)</code> (non-throwing fallback on desktop/iOS), and <code>translateY(-2px)</code> hover lift scoped strictly inside <code>@media (hover: hover) and (pointer: fine)</code> plus SwiftUI <code>CardHoverLiftModifier</code>.</li>
+</ul>
+<table>
+  <thead><tr><th style="width: 24%;">Web Display Flag</th><th style="width: 24%;">Mac Launch Flag</th><th style="width: 52%;">Display-Only Behavior (Zero Portal Writes / Real Syncs)</th></tr></thead>
+  <tbody>
+    <tr><td><code>?demo_urgent=1</code></td><td><code>--demo-urgent</code></td><td>Forces danger urgency tone and <code>2.5s</code> breathing glow on Exam Hero without altering real days remaining.</td></tr>
+    <tr><td><code>?demo_sync=loading|success|error</code></td><td><code>--demo-sync ...</code></td><td>Simulates spinner+shimmer, check+<code>ALL CLEAR</code> glow, or Retry error locally without calling <code>/api/widget/trigger</code> or <code>main.py</code>.</td></tr>
+    <tr><td><code>?demo_now=1</code></td><td><code>--demo-now</code></td><td>Synthesizes an in-progress Today slot on Timetable (plus pulse + <code>0.58</code> progress line) while real schedule stays clear.</td></tr>
+    <tr><td>—</td><td><code>--render-preview</code></td><td>Renders 2× Retina PNGs paired with <code>--tab</code>, <code>--scheme</code>, <code>--wallpaper</code>, and <code>--reduce-transparency</code>.</td></tr>
+  </tbody>
+</table>
+
+<h3>Phase 9: Native macOS Glass Popover (<code>feat/glass</code>)</h3>
+<p>
+  On branch <code>feat/glass</code> (<code>71d7c3b</code>, Swift-only in <code>AmizoneMenuBar.swift</code>), <code>PopoverWidgetView</code> replaces its opaque outer canvas with native SwiftUI <code>.regularMaterial</code> while keeping cards mostly opaque (<code>cardSurface</code> = <code>bgSurface</code> @ <code>0.84</code>, <code>cardElevated</code> = <code>bgElevated</code> @ <code>0.82</code>) with existing <code>1px</code> hairline borders and unchanged <code>CockpitTheme</code> text colors. When macOS <code>accessibilityReduceTransparency</code> is enabled, all surfaces revert to solid <code>bgCanvas</code>/<code>bgSurface</code>/<code>bgElevated</code>. Across 6 static <code>ImageRenderer</code> wallpaper previews (Dark &amp; Light themes × Light, Dark, and Busy wallpapers), sampled card contrast stayed ≥4.5:1 (<code>textPrimary</code> 14.91–16.50:1, <code>textSecondary</code> 6.34–7.26:1, <code>textMuted</code> 4.63–5.91:1). <i>Limitation: live desktop behind-window <code>NSPopover</code> translucency was verified by compile + <code>ImageRenderer</code> previews rather than interactive desktop window inspection.</i>
+</p>
+
+<div class="callout callout-info">
+  <div class="callout-title">📖 Beginning-to-End Story: Why Each Phase Existed</div>
+  Every component in AmizoneAuditor exists to solve a bottleneck discovered in the previous stage:<br>
+  <b>1. Problem:</b> Amizone blocks simple HTTP requests (ASP.NET ViewState &amp; popups) &rarr; <b>Solution:</b> Headless Playwright (<code>crawler.py</code>).<br>
+  <b>2. Problem:</b> Raw HTML changes every second (clocks, session tokens) &rarr; <b>Solution:</b> DOM cleaner + SHA-256 + noise-filtered <code>difflib</code> (<code>analyzer.py</code>, <code>db.py</code>).<br>
+  <b>3. Problem:</b> Chat alerts spammed every crawl &rarr; <b>Solution:</b> <code>seen_alerts</code> deduplication + Telegram <code>editMessageText</code> dashboards (<code>notifier.py</code>).<br>
+  <b>4. Problem:</b> Laptop sleep/wake crashed DNS &amp; LaunchAgents lacked SSL roots &rarr; <b>Solution:</b> Sleep-wake debounce, <code>/etc/ssl/cert.pem</code>, and SQLite WAL.<br>
+  <b>5. Problem:</b> Chat commands failed when the Mac slept, and overlapping crawls locked Chrome &rarr; <b>Solution:</b> 24/7 Render cloud cache (<code>cloud_bot.py</code>) + NAT-bypass bridge (<code>cloud_bridge.py</code>) + <code>ProcessLock</code>.<br>
+  <b>6. Problem:</b> Checking bots still took clicks &rarr; <b>Solution:</b> Native SwiftUI Menu Bar widget (<code>AmizoneMenuBar.swift</code>) reading <code>sync_snapshot.json</code> locally in 0ms.<br>
+  <b>7. Problem:</b> Phone PWA &amp; Mac UI diverged visually with contrast/clutter gaps &rarr; <b>Solution:</b> Unified Study Cockpit tokens &amp; WCAG AA light/dark UI (<code>fb4f3d6</code>).<br>
+  <b>8. Problem:</b> Static UI transitions &amp; full-list What-If rebuilds felt abrupt &rarr; <b>Solution:</b> 60fps GPU-only Motion Steps 1–6 (<code>ad3d8d5</code>).<br>
+  <b>9. Problem:</b> Opaque Mac popover boxed out desktop context &rarr; <b>Solution:</b> Native <code>.regularMaterial</code> glass shell with contrast-safe opaque cards (<code>71d7c3b</code>).
+</div>
+
+<h2>2.2 Millisecond-by-Millisecond Runtime Lifecycle Trace</h2>
+<p>
+  When scheduled via <code>launchd</code> or triggered manually via <code>python3 main.py</code>, the system executes the following strict chronological sequence:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 12%;">Elapsed</th>
+      <th style="width: 28%;">Subsystem / Module</th>
+      <th style="width: 60%;">Operational Description & Failure Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>0 – 50 ms</b></td>
+      <td>Process Boot, Lock & SSL Injection</td>
+      <td><code>main.py</code> starts in unbuffered Python mode. Acquires non-blocking POSIX kernel lock via <code>ProcessLock</code> on <code>.crawl.lock</code> (cleanly aborting or waiting if another crawl is running). Injects macOS root CA bundle (<code>/etc/ssl/cert.pem</code>).</td>
+    </tr>
+    <tr>
+      <td><b>50 – 120 ms</b></td>
+      <td>Network Debounce Guard</td>
+      <td>Executes <code>wait_for_network_debounce(max_wait_seconds=12)</code>. Probes DNS resolution for <code>s.amizone.net</code> with 0.6s backoff. If Mac lid just opened, waits until Wi-Fi associates before launching browser.</td>
+    </tr>
+    <tr>
+      <td><b>120 – 180 ms</b></td>
+      <td>Configuration & Keychain</td>
+      <td>Loads <code>config.yaml</code>. Resolves absolute paths. Queries macOS Keychain via <code>keyring.get_password("AmizoneAuditor", "A104****002")</code>. Zero plaintext passwords stored on disk.</td>
+    </tr>
+    <tr>
+      <td><b>180 – 250 ms</b></td>
+      <td>Database Initialization</td>
+      <td>Opens <code>amizone_tabs.db</code> with 30s timeout and executes <code>PRAGMA journal_mode=WAL;</code> and <code>PRAGMA busy_timeout=30000;</code> with exponential backoff retry loops on write queries.</td>
+    </tr>
+    <tr>
+      <td><b>250 – 850 ms</b></td>
+      <td>Playwright Engine Spawn</td>
+      <td>Launches headless Chromium with <code>--disable-blink-features=AutomationControlled</code> and authentic macOS user-agent. Sets viewport to 1280×800. Registers auto-dialog handler to dismiss blocking alerts.</td>
+    </tr>
+    <tr>
+      <td><b>850 – 2800 ms</b></td>
+      <td>Portal Authentication</td>
+      <td>Navigates to <code>https://s.amizone.net/</code>. Fills <code>#_UserName</code> and <code>#_Password</code>, clicks <code>#login_submit</code>. Waits for URL change to <code>/Home</code>. Executes aggressive modal suppression loop to eliminate student feedback pop-ups.</td>
+    </tr>
+    <tr>
+      <td><b>2.8 – 14.5 s</b></td>
+      <td>Priority Tab Auditing</td>
+      <td>Visits prioritized tabs (Home, My Courses, My Faculty, Examination Result, Exam Schedule, Fee Details). Extracts live DOM content and today/tomorrow schedule from <code>.my-classes</code> widget.</td>
+    </tr>
+    <tr>
+      <td><b>14.5 – 15.2 s</b></td>
+      <td>Content Diffing & Analysis</td>
+      <td>Computes SHA-256 hashes for each tab. Diff engine runs against previous database snapshots. Analyzes attendance numbers, calculates safe skips, parses exam rooms/seating, and extracts grade targets.</td>
+    </tr>
+    <tr>
+      <td><b>15.2 – 16.5 s</b></td>
+      <td>Notification Dispatch</td>
+      <td>Formats compact Telegram HTML table, updates pinned message via <code>editMessageText</code>, dispatches rich Discord webhook embeds, and updates local <code>dashboard.html</code>.</td>
+    </tr>
+    <tr>
+      <td><b>16.5 – 17.0 s</b></td>
+      <td>Teardown & Clean Exit</td>
+      <td><code>finally</code> block executes: closes browser context, shuts down Playwright Chromium, closes SQLite handles, and exits with code 0. Zero zombie processes left in RAM.</td>
+    </tr>
+  </tbody>
+</table>
