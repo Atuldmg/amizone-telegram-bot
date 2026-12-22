@@ -200,5 +200,4 @@ tail -n 30 ~/Library/Logs/AmizoneAuditor_error.log
 ## 🙏 Disclaimer
 
 This is an unofficial personal automation utility for students and is not affiliated with or endorsed by Amity University / Amizone.
-# amizone-telegram-bot
-# amizone-telegram-bot
+
