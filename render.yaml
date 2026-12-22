@@ -11,7 +11,3 @@ services:
         sync: false
       - key: SYNC_SECRET
         sync: false
-      - key: DISCORD_PUBLIC_KEY
-        value: 6bfd74e5423c087ee22af84c2aeaf25a3d2f4f353a4cf08d885478efdf568997
-      - key: DISCORD_APPLICATION_ID
-        value: 1574686011529756753
