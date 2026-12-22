@@ -1,0 +1,71 @@
+name: Amizone 24/7 Telegram Audit
+
+on:
+  schedule:
+    # Runs 4x daily in IST (UTC+5:30): 6:00 AM, 12:00 PM, 6:00 PM, 12:00 AM
+    - cron: "30 0 * * *"
+    - cron: "30 6 * * *"
+    - cron: "30 12 * * *"
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+    inputs:
+      home_only:
+        description: "Run fast Home-dashboard-only scan"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: |
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Restore previous snapshot database
+        uses: actions/cache/restore@v4
+        with:
+          path: amizone_tabs.db
+          key: amizone-db-${{ github.run_id }}
+          restore-keys: |
+            amizone-db-
+
+      - name: Run Amizone audit and push update to Telegram
+        env:
+          AMIZONE_USERNAME: ${{ secrets.AMIZONE_USERNAME }}
+          AMIZONE_PASSWORD: ${{ secrets.AMIZONE_PASSWORD }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          ARGS="--no-notes --config config.example.yaml"
+          if [ "${{ inputs.home_only }}" = "true" ]; then
+            ARGS="$ARGS --home-only"
+          fi
+          python3 main.py $ARGS
+
+      - name: Save updated snapshot database
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: amizone_tabs.db
+          key: amizone-db-${{ github.run_id }}
